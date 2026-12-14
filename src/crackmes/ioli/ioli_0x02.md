@@ -101,10 +101,23 @@ for example:
 We can easily get the value of `eax`. It's 16.
 
 Directly looking at the disassembly gets hard when the scale of program grows. Rizin's flagship decompiler
-[rz-ghidra](https://github.com/rizinorg/rz-ghidra) might be of help, here. You can install it easily:
+[rz-ghidra](https://github.com/rizinorg/rz-ghidra) might be of help, here.
+
+To install rz-ghidra, we need [rz-pm](https://github.com/rizinorg/rz-pm), the Rizin package manager, which is distributed separately from Rizin.
+
+If rz-pm is not installed on your system, download the binary for your operating system and architecture from the [latest release page](https://github.com/rizinorg/rz-pm/releases/latest) and place it in an appropriate directory.
+
+For example, on x86-64 Linux:
 
 ```
-rz-pm -i rz-ghidra
+curl -fL https://github.com/rizinorg/rz-pm/releases/latest/download/rz-pm-linux-x86_64 -o rz-pm
+sudo install -m 755 rz-pm /usr/local/bin/rz-pm
+```
+
+Once rz-pm is installed, install rz-ghidra with the following command:
+
+```
+rz-pm install rz-ghidra
 ```
 
 Decompile `main()` with the following command (like `F5` in IDA):
