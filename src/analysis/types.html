@@ -1292,6 +1292,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#linking-types" id="toc-linking-types" class="nav-link" data-scroll-target="#linking-types"><span class="header-section-number">50.0.3</span> Linking Types</a></li>
   <li><a href="#structure-immediates" id="toc-structure-immediates" class="nav-link" data-scroll-target="#structure-immediates"><span class="header-section-number">50.0.4</span> Structure Immediates</a></li>
   <li><a href="#managing-enums" id="toc-managing-enums" class="nav-link" data-scroll-target="#managing-enums"><span class="header-section-number">50.0.5</span> Managing enums</a></li>
+  <li><a href="#golang-runtime-types" id="toc-golang-runtime-types" class="nav-link" data-scroll-target="#golang-runtime-types"><span class="header-section-number">50.1</span> Golang Runtime Types</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/rizinorg/book/edit/master/src/analysis/types.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li></ul></div></nav>
     </div>
@@ -1461,6 +1462,16 @@ BAR = 0x2</code></pre>
 COW
 [0x00000000]&gt; teb Foo COW
 0x1</code></pre>
+</section>
+<section id="golang-runtime-types" class="level2" data-number="50.1">
+<h2 data-number="50.1" class="anchored" data-anchor-id="golang-runtime-types"><span class="header-section-number">50.1</span> Golang Runtime Types</h2>
+<p>Rizin includes definitions for standard Go runtime types such as <code>stringStruct</code> (with the <code>string</code> typedef), <code>slice</code>, <code>eface</code>, <code>iface</code>, and <code>hmap</code>, along with <code>runtime.*</code>-prefixed aliases (<code>runtime.stringStruct</code>, <code>runtime.slice</code>, <code>runtime.eface</code>, <code>runtime.iface</code>, <code>runtime.hmap</code>). During <code>aaa</code> (for <code>bin.lang=go</code>) or <code>aalg</code> on binaries with a valid <code>gopclntab</code>, Rizin automatically loads the appropriate pointer-width type database (<code>types-golang-64</code> or <code>types-golang-32</code>).</p>
+<p>You can print these types using the <code>t</code> (types) and <code>tc</code> commands once they are loaded:</p>
+<pre class="rz"><code>[0x00000000]&gt; tc stringStruct
+struct stringStruct {
+    char *str;
+    size_t len;
+};</code></pre>
 
 
 </section>

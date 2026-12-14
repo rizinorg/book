@@ -1282,8 +1282,14 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#golang-calling-conventions" id="toc-golang-calling-conventions" class="nav-link active" data-scroll-target="#golang-calling-conventions"><span class="header-section-number">51.1</span> Golang Calling Conventions</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/rizinorg/book/edit/master/src/analysis/calling_conventions.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -1338,8 +1344,14 @@ cc.ms.ret=rax</code></pre>
 <p><code>cc.x.argi=rax</code> is used to set the ith argument of this calling convention to register name <code>rax</code></p>
 <p><code>cc.x.argn=stack</code> means that all the arguments (or the rest of them in case there was <code>argi</code> for any <code>i</code> as counting number) will be stored in the stack from left to right</p>
 <p><code>cc.x.argn=stack_rev</code> same as <code>cc.x.argn=stack</code> except for it means argument are passed right to left</p>
+<section id="golang-calling-conventions" class="level2" data-number="51.1">
+<h2 data-number="51.1" class="anchored" data-anchor-id="golang-calling-conventions"><span class="header-section-number">51.1</span> Golang Calling Conventions</h2>
+<p>Rizin automatically detects and applies Golang calling conventions for stripped and non-stripped Golang binaries during <code>aaa</code> (when <code>bin.lang</code> is detected as <code>go</code>) or when running <code>aalg</code> manually on binaries containing a valid <code>gopclntab</code> (<code>sym.go.*</code> functions).</p>
+<p>Supported Golang calling conventions: * <code>golang</code>: * On <code>x86-64</code> (Go 1.17+) and <code>arm-64</code> (Go 1.18+), this represents <code>ABIInternal</code>, which passes arguments and return values primarily through registers. * On <code>x86-32</code>, <code>golang</code> is stack-based (<code>cc.golang.argn=stack</code>). * <code>golang_abi0</code> (<code>x86-64</code> only): The traditional stack-based <code>ABI0</code> calling convention used in older Go versions (prior to Go 1.17) and for Go assembly functions (<code>*.abi0</code>).</p>
+<p>On <code>x86-64</code>, Rizin uses a prologue voting heuristic to inspect recovered function prologues and distinguish between <code>golang</code> (<code>ABIInternal</code>) and <code>golang_abi0</code> (<code>ABI0</code>), even when the build header is stripped. On <code>arm-64</code> and <code>x86-32</code>, <code>golang</code> is selected directly.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1883,4 +1895,4 @@ cc.ms.ret=rax</code></pre>
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/rizinorg/book/edit/master/src/analysis/calling_conventions.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/rizinorg/book/edit/master/src/analysis/calling_conventions.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li></ul></div></div></div></footer></body></html>
