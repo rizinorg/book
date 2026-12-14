@@ -81,16 +81,3 @@ The help command to list all `avg` commands is: `avg?`
  ――――――――――――――――――――――――――――――――――――――――――――――――――――
  ```
 
-### What Was Done in This Example
-
-- Ran `avglt` to check for existing global variables (none were present).
-- Used `avga test_variable int` to manually create a new global variable of type `int`.
-- Ran `avglt` again to confirm the variable was successfully added.
-- Used `avgp test_variable` to print the value at that memory location as an `int`.
-- Changed the variable type with `avgt test_variable char`.
-- Printed the value again using `avgp test_variable`, now interpreted as a `char` (`'H'`), showing how type affects data interpretation.
-- Renamed the variable using `avgn test_variable renamed_variable`.
-- Ran `avglt` to verify the variable name and updated type were reflected.
-- Used `avgx renamed_variable` to check for cross-references (none found since it was manually added).
-- Deleted the variable using `avgm renamed_variable`.
-- Ran `avglt` one final time to confirm the global variable list was empty again.
