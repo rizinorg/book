@@ -1349,7 +1349,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Rizin has modular architecture, thus adding support for a new architecture is very easy, if you are fluent in C. For various reasons it might be easier to implement it out of the tree. For this we will need to create single C file, called <code>asm_mycpu.c</code> and a meson file for it.</p>
+<p>Rizin has modular architecture, thus adding support for a new architecture is very easy, if you are fluent in C. For various reasons it might be easier to implement it out of the tree. For this we will need two C files mainly, called <code>asm_mycpu.c</code> in <code>librz/arch/p/asm/</code> , <code>arch_mycpu.c</code> in <code>librz/arch/p/</code> and declare the asm plugin in architecture plugin file . Add the newly created architecture plugin file in meson.build file (<code>librz/arch/meson.build</code>)</p>
 <p>The key thing of RzAsm plugin is a structure</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>RzAsmPlugin rz_asm_plugin_mycpu <span class="op">=</span> <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>name <span class="op">=</span> <span class="st">"mycpu"</span><span class="op">,</span></span>
@@ -1362,104 +1362,95 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>where <code>.disassemble</code> is a pointer to disassembly function, which accepts the bytes buffer and length:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> disassemble<span class="op">(</span>RzAsm <span class="op">*</span>a<span class="op">,</span> RzAsmOp <span class="op">*</span>op<span class="op">,</span> <span class="dt">const</span> ut8 <span class="op">*</span>buf<span class="op">,</span> <span class="dt">int</span> len<span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Meson</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">project</span><span class="er">(</span><span class="st">'asm_mycpu'</span><span class="ex">,</span> <span class="st">'c'</span><span class="kw">)</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">rz_asm_dep</span> = dependency<span class="er">(</span><span class="st">'rz_asm'</span><span class="kw">)</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">plugins_dir</span> = get_option<span class="er">(</span><span class="st">'prefix'</span><span class="kw">)</span> <span class="ex">/</span> rz_asm_dep.get_variable<span class="er">(</span><span class="ex">pkgconfig:</span> <span class="st">'plugindir'</span>, cmake: <span class="st">'rz_asm_PLUGINDIR'</span><span class="kw">)</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">message</span><span class="er">(</span><span class="st">'Plugins install directory: '</span> + plugins_dir<span class="kw">)</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">library</span><span class="er">(</span><span class="st">'asm_mycpu'</span><span class="ex">,</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="ex">[</span><span class="st">'asm_mycpu.c'</span><span class="ex">],</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="ex">dependencies:</span> <span class="pp">[</span><span class="ss">rz_asm_dep</span><span class="pp">]</span>,</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="ex">install:</span> true,</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="ex">install_dir:</span> plugins_dir,</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="kw">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>asm_mycpu.c</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* rizin - LGPL - Copyright 2018 - user */</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* rizin - LGPL - Copyright 2018 - user */</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;rz_types.h&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;rz_lib.h&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;rz_asm.h&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> disassemble<span class="op">(</span>RzAsm <span class="op">*</span>a<span class="op">,</span> RzAsmOp <span class="op">*</span>op<span class="op">,</span> <span class="dt">const</span> ut8 <span class="op">*</span>buf<span class="op">,</span> <span class="dt">int</span> len<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> op_cmd cmd <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>instr <span class="op">=</span> <span class="st">""</span><span class="op">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>operands <span class="op">=</span> <span class="st">""</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>len <span class="op">&lt;</span> <span class="dv">2</span><span class="op">)</span> <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> ret <span class="op">=</span> decode_opcode <span class="op">(</span>buf<span class="op">,</span> len<span class="op">,</span> <span class="op">&amp;</span>cmd<span class="op">);</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ret <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        snprintf <span class="op">(</span>op<span class="op">-&gt;</span>buf_asm<span class="op">,</span> rz_asm_BUFSIZE<span class="op">,</span> <span class="st">"</span><span class="sc">%s</span><span class="st"> </span><span class="sc">%s</span><span class="st">"</span><span class="op">,</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>              cmd<span class="op">.</span>instr<span class="op">,</span> cmd<span class="op">.</span>operands<span class="op">);</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> op<span class="op">-&gt;</span>size <span class="op">=</span> ret<span class="op">;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>RzAsmPlugin rz_asm_plugin_mycpu <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>name <span class="op">=</span> <span class="st">"mycpu"</span><span class="op">,</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>license <span class="op">=</span> <span class="st">"LGPL3"</span><span class="op">,</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>desc <span class="op">=</span> <span class="st">"MYCPU disassembly plugin"</span><span class="op">,</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>arch <span class="op">=</span> <span class="st">"mycpu"</span><span class="op">,</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>bits <span class="op">=</span> <span class="dv">32</span><span class="op">,</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>endian <span class="op">=</span> RZ_SYS_ENDIAN_LITTLE<span class="op">,</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>disassemble <span class="op">=</span> <span class="op">&amp;</span>disassemble</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef RZ_PLUGIN_INCORE</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>RZ_API RzLibStruct rizin_plugin <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>type <span class="op">=</span> RZ_LIB_TYPE_ASM<span class="op">,</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>data <span class="op">=</span> <span class="op">&amp;</span>rz_asm_plugin_mycpu<span class="op">,</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>version <span class="op">=</span> RZ_VERSION</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>arch_mycpu.c</strong></p>
+<p>This file is an architecture plugin wrapper that ties together assembler,analysis, and (optionally) parsing components into a single <code>RzArchPlugin</code> which is registered using macros from <code>deprecated_arch_helper.h</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;deprecated_arch_helper.h&gt;</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;rz_types.h&gt;</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;rz_lib.h&gt;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;rz_asm.h&gt;</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> disassemble<span class="op">(</span>RzAsm <span class="op">*</span>a<span class="op">,</span> RzAsmOp <span class="op">*</span>op<span class="op">,</span> <span class="dt">const</span> ut8 <span class="op">*</span>buf<span class="op">,</span> <span class="dt">int</span> len<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> op_cmd cmd <span class="op">=</span> <span class="op">{</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>instr <span class="op">=</span> <span class="st">""</span><span class="op">,</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>operands <span class="op">=</span> <span class="st">""</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>len <span class="op">&lt;</span> <span class="dv">2</span><span class="op">)</span> <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> ret <span class="op">=</span> decode_opcode <span class="op">(</span>buf<span class="op">,</span> len<span class="op">,</span> <span class="op">&amp;</span>cmd<span class="op">);</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ret <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        snprintf <span class="op">(</span>op<span class="op">-&gt;</span>buf_asm<span class="op">,</span> rz_asm_BUFSIZE<span class="op">,</span> <span class="st">"</span><span class="sc">%s</span><span class="st"> </span><span class="sc">%s</span><span class="st">"</span><span class="op">,</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>              cmd<span class="op">.</span>instr<span class="op">,</span> cmd<span class="op">.</span>operands<span class="op">);</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> op<span class="op">-&gt;</span>size <span class="op">=</span> ret<span class="op">;</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>RzAsmPlugin rz_asm_plugin_mycpu <span class="op">=</span> <span class="op">{</span></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>name <span class="op">=</span> <span class="st">"mycpu"</span><span class="op">,</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>license <span class="op">=</span> <span class="st">"LGPL3"</span><span class="op">,</span></span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>desc <span class="op">=</span> <span class="st">"MYCPU disassembly plugin"</span><span class="op">,</span></span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>arch <span class="op">=</span> <span class="st">"mycpu"</span><span class="op">,</span></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>bits <span class="op">=</span> <span class="dv">32</span><span class="op">,</span></span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>endian <span class="op">=</span> RZ_SYS_ENDIAN_LITTLE<span class="op">,</span></span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>disassemble <span class="op">=</span> <span class="op">&amp;</span>disassemble</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef RZ_PLUGIN_INCORE</span></span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>RZ_API RzLibStruct rizin_plugin <span class="op">=</span> <span class="op">{</span></span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>type <span class="op">=</span> RZ_LIB_TYPE_ASM<span class="op">,</span></span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>data <span class="op">=</span> <span class="op">&amp;</span>rz_asm_plugin_mycpu<span class="op">,</span></span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>version <span class="op">=</span> RZ_VERSION</span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>After compiling rizin will list this plugin in the rz-asm output:</p>
-<pre><code>$ rz-asm -L |grep myc
-_d__  _8_32      mycpu        LGPL3   MYCPU disassembly plugin</code></pre>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">"analysis/analysis_mycpu.c"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">"asm/asm_mycpu.c"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>RZ_ARCH_PLUGIN_DEFINE_DEPRECATED<span class="op">(</span>mycpu<span class="op">);</span> <span class="co">// or any other suitable macro from deprecated_arch_helper.h</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Add your main logic,helper functions in these :</strong></p>
+<ul>
+<li><p><code>librz/arch/isa/mycpu/</code> — create this directory with your ISA definition files (instruction tables, opcode maps, disassembler/assembler logic)</p></li>
+<li><p><code>librz/arch/opcodes/mycpu.sdb.txt</code> — optional, human-readable instruction descriptions</p></li>
+</ul>
 <section id="moving-plugin-into-the-tree" class="level3" data-number="102.0.1">
 <h3 data-number="102.0.1" class="anchored" data-anchor-id="moving-plugin-into-the-tree"><span class="header-section-number">102.0.1</span> Moving plugin into the tree</h3>
 <p>Pushing a new architecture into the main branch of rizin requires to modify several files in order to make it fit into the way the rest of plugins are built.</p>
 <p><strong>List of affected files:</strong></p>
 <ul>
-<li><p><code>librz/asm/p/asm_mycpu.c</code> That’s where most of our code will be, the key part is to declare a <code>RzAsmPlugin</code> containing a valid <code>disassemble</code> field, a function pointer to the actual disassembler function.</p></li>
-<li><p><code>librz/asm/meson.build</code> The build is handled by meson, we have to add our plugin to the list of things to be compiled :</p></li>
+<li><p><code>librz/arch/p/asm_mycpu.c</code> That’s where the main functions lie, the key part is to declare a <code>RzAsmPlugin</code> containing a valid <code>disassemble</code> field, a function pointer to the actual disassembler function.</p></li>
+<li><p><code>librz/arch/isa/mycpu/</code> contains all files containing the actual logic (assembler.c, disassembler.c, etc), ISA definitions etc.</p></li>
+<li><p><code>librz/arch/meson.build</code> The build is handled by meson, we have to add our plugin to the list of things to be compiled :</p></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -49,6 +49,7 @@ asm_plugins_list = [</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>   'x86_nz',</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>   'xap',</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>   'xcore_cs',</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="va">+  'mycpu',</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a> ]</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -129,6 +130,7 @@ rz_asm_sources = [</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>   #'p/asm_x86_vm.c',</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>   'p/asm_xap.c',</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>   'p/asm_xcore_cs.c',</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="va">+  'p/asm_mycpu.c',</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>   #'arch/6502/6502dis.c',</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>   'arch/amd29k/amd29k.c',</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>   #'arch/8051/8051_disas.c',</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="va">+  'arch/mycpu/mycpu_disas.c',</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>   'arch/arm/armass.c',</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -129,6 +130,7 @@ rz_asm_inc = [</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="va">+   'arch/mycpu',</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ul>
-<li><code>librz/include/rz_asm.h</code> Make Rizin aware of our plugin by defining our struct:</li>
-</ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -265,6 +265,7 @@ extern RzAsmPlugin rz_asm_plugin_xcore_cs;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a> extern RzAsmPlugin rz_asm_plugin_xtensa;</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a> extern RzAsmPlugin rz_asm_plugin_z80;</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a> extern RzAsmPlugin rz_asm_plugin_pyc;</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="va">+extern RzAsmPlugin rz_asm_plugin_mycpu;</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a> #endif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Check out how the NIOS II CPU disassembly plugin was implemented by reading those commits:</p>
-<p><a href="https://github.com/rizinorg/rizin/commit/933dc0ef6ddfe44c88bbb261165bf8f8b531476b">The RzAsm plugin</a></p>
-<p><a href="https://github.com/rizinorg/rizin/commit/ad430f0d52fbe933e0830c49ee607e9b0e4ac8f2">The RzAnalysis plugin</a></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -49,6 +49,7 @@ arch_plugins_list = [</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>   'x86_nz',</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>   'xap',</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>   'xcore_cs',</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="va">+  'mycpu',</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a> ]</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -129,6 +130,7 @@ arch_plugin_sources = [</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>   #'p/arch_x86_vm.c',</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>   'p/arch_xap.c',</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>   'p/arch_xcore_cs.c',</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="va">+  'p/arch_mycpu.c',</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -129,6 +131,8 @@ arch_isa_sources = [</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="va">+   'isa/mycpu/disas.c',</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="va">+   'isa/mycpu/mycpu.c', // any other related files if exist</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>After compiling rizin will list this plugin in the rz-asm output:</p>
+<pre><code>$ rz-asm -L |grep myc
+_d__  _8_32      mycpu        LGPL3   MYCPU disassembly plugin</code></pre>
+<p>Check out how AVR and Alpha architectures have been implemented by having a look at the following files</p>
+<p><a href="https://github.com/rizinorg/rizin/blob/dev/librz/arch/p/asm/asm_avr.c">RzAsm plugin for AVR</a></p>
+<p><a href="https://github.com/rizinorg/rizin/blob/dev/librz/arch/p/arch_avr.c">AVR arch plugin</a></p>
+<p><a href="https://github.com/rizinorg/rizin/blob/dev/librz/arch/p/asm/asm_alpha_cs.c">RzAsm plugin for Alpha using Capstone</a></p>
+<p><a href="https://github.com/rizinorg/rizin/blob/dev/librz/arch/p/arch_alpha.c">Alpha arch plugin</a></p>
+<p>Note: Create a disassembly parser plugin if needed under <code>librz/arch/p/parse/</code> which will be used when specific evaluable variables are set such as <code>asm.pseudo</code>, <code>asm.sub.jmp</code>, <code>asm.sub.reg</code>, <code>asm.sub.rel</code> etc</p>
 
 
 </section>
