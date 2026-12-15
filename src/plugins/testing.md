@@ -4,30 +4,29 @@ This plugin is used by rz-asm and rizin. You can verify that the plugin is prope
 
 ```
 $ rz-asm -L | grep mycpu
-_d  mycpu        My CPU disassembler  (LGPL3)
+_d___ 32         mycpu       LGPL3   My CPU disassembler
 ```
 
 Let's open an empty file using the 'mycpu' arch and write some random code there.
 
 ```
 $ rizin =
- -- I endians swap
 [0x00000000]> e asm.arch=mycpu
-[0x00000000]> woR
+[0x00000000]> wr 20
 [0x00000000]> pd 10
-           0x00000000    888e         mov r8, 14
-           0x00000002    b2a5         ifnot r10, r5
-           0x00000004    3f67         ret
-           0x00000006    7ef6         bl r15, r6
-           0x00000008    2701         xor r0, 1
-           0x0000000a    9826         mov r2, 6
-           0x0000000c    478d         xor r8, 13
-           0x0000000e    6b6b         store r6, 11
-           0x00000010    1382         add r8, r2
-           0x00000012    7f15         ret
+        ,=< 0x00000000      br    r9
+        |   0x00000002      if    r8
+        |   0x00000004      store r9, 13
+        |   0x00000006      xor   r4, 13
+        |   0x00000008      nop
+        |   0x0000000a      addi  r7, 10
+        |   0x0000000c      shl   r5, 10
+        |   0x0000000e      load  r5, 11                               ; 0x184de61b
+        |   0x00000010      store r4, 13
+        |   0x00000012      mov   r13, 6
 ```
 Yay! It works... and the mandatory oneliner too!
 
 ```
-rizin -nqamycpu -cwoR -cpd' 10' =
+rizin -qamycpu -c'wr 20' -c'pd 10' =
 ```

@@ -34,7 +34,7 @@ By default, dietline mode is compatible with readline Emacs-like mode key bindin
 - `Ctrl-u` - delete the whole line
 - `Ctrl-h` - delete a character to the left
 - `Ctrl-d` - delete a character to the right
-- `Alt-d` - cuts the character after the cursor
+- `Alt-d` - kill from point to the end of the current word
 
 ## Killing and Yanking 
 - `Ctrl-k` - kill the text from point to the end of the line.
@@ -58,8 +58,8 @@ available in this mode are:
 - `i` - enter into the insert mode
 
 ## Moving
-- `j` - acts like up arrow key
-- `k` - acts like down arrow key
+- `k` - acts like up arrow key
+- `j` - acts like down arrow key
 - `a` - move cursor forward and enter into insert mode
 - `I` - move to the beginning of the line and enter into insert mode
 - `A` - move to the end of the line and enter into insert mode
@@ -74,13 +74,11 @@ available in this mode are:
 - `dw` - delete the current word
 - `diw` - deletes the current word.
 - `db` - delete the previous word
-- `D` - delete the whole line
+- `D` - delete from the cursor to the end of the line
 - `dh` - delete a character to the left
 - `dl` - delete a character to the right
 - `d$` - kill the text from point to the end of the line.
 - `d^` - kill backward from the cursor to the beginning of the current line.
-- `de` - kill from point to the end of the current word, or if between words, to the end of the next word.
-  Word boundaries are the same as forward-word.
 - `p` - yank the top of the kill ring into the buffer at point.
 - `c` - acts similar to d based commands, but goes into insert mode in the end by prefixing the commands with numbers,
   the command is performed multiple times.

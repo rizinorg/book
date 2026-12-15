@@ -14,7 +14,7 @@ Note that the following command does the same, Rizin will use the debug plugin s
 $ rizin -D gdb gdb://<host>:<port>
 ```
 
-The debug plugin can be changed at runtime using the dL or Ld commands.
+The debug plugin can be changed at runtime using the `dl` or `Ld` commands.
 
 Or if the gdbserver is running in extended mode, you can attach to a process on
 the host with:
@@ -23,11 +23,11 @@ the host with:
 $ rizin -d gdb://<host>:<port>/<pid>
 ```
 
-It is also possible to start debugging after analyzing a file using the `doof` command
+It is also possible to start debugging after analyzing a file using the `oodf` command
 which rebases the current session's data after opening gdb
 
 ```
-[0x00404870]> doof gdb://<host>:<port>/<pid>
+[0x00404870]> oodf gdb://<host>:<port>/<pid>
 ```
 
 After connecting, you can use the standard Rizin debug commands as normal.
@@ -61,11 +61,11 @@ $ rizin -e bin.baddr=<baddr> -e dbg.exe.path=<path> -d gdb://<host>:<port>
 
 Usually the gdbserver reports the maximum packet size it supports. Otherwise,
 rizin resorts to sensible defaults. But you can specify the maximum packet
-size with the environment variable `R2_GDB_PKTSZ`. You can also check and set
+size with the environment variable `RZ_GDB_PKTSZ`. You can also check and set
 the max packet size during a session with the IO system, `R!`.
 
 ```
-$ export R2_GDB_PKTSZ=512
+$ export RZ_GDB_PKTSZ=512
 $ rizin -d gdb://<host>:<port>
 = attach <pid> <tid>
 Assuming filepath <path/to/exe>
@@ -112,10 +112,9 @@ rizin also provides its own gdbserver implementation:
 ```
 $ rizin =
 [0x00000000]> Rg?
-Usage:  R[g] [...]   # gdb server
-gdbserver:
-| Rg port file [args]   listen on 'port' debugging 'file' using gdbserver
-| Rg! port file [args]  same as above, but debug protocol messages (like gdbserver --remote-debug)
+Usage: Rg[!]   # Start the gdbserver
+| Rg <port> <file> [<args>]  # Start the gdbserver.
+| Rg! <port> <file> [<args>] # Start the gdbserver with debug protocol messages (like gdbserver --remote-debug).
 ```
 
 So you can start it as:

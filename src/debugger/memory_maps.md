@@ -10,22 +10,19 @@ First, let's see the help message for `dm`, the command which is responsible for
 ```
 [0x55f2104cf620]> dm?
 Usage: dm[?]   # Memory map commands
-| dm[j*qt]                # List memory maps
+| dm[jqt]                 # List memory maps
 | dm+ <size>              # Allocate <size> bytes at current offset
 | dm=                     # List memory maps of current process with ASCII art bars
-| dm.                     # Show map name of current address
-| dmm[j*.]                # Module memory map commands
+| dm.[?]                  # Show map name of current address
+| dmm[j.]                 # Module memory map commands
 | dm-                     # Deallocate memory map at current offset
 | dmd[aw]                 # Dump debug map regions to a file (from-to.dmp)
-| dmh[?]                  # Glibc heap commands
-| dmi[?]                  # List/Load symbols
+| dmh<gwj>                # Heap commands
+| dmi[jqQa.]              # List/Load symbols
 | dml <file>              # Load contents of file into current map region
-| dmp <perms> [<size>]    # Change page at current offset with <size>, protection <perms> / Change dbg.map permissions
-                            to <perms>
+| dmp <perms> [<size>]    # Change page at current offset with <size>, protection <perms> / Change dbg.map permissions to <perms>
 | dmL <size>              # Allocate <size> bytes at current offset and promote to huge page
-| dmS[*] [<addr|libname> [<sectname>]] # List sections of target lib
-| dmw[jb?]                # Windows heap commands
-| dmx[?]                  # Jemalloc heap commands
+| dmS[j] [<addr|libname> [<sectname>]] # List sections of target lib
 ```
 
 In this chapter, we'll go over some of the most useful subcommands of `dm` using simple examples.
@@ -108,9 +105,6 @@ which Rizin flags as `entry0`:
 
 ```
 [0x7f52c4afbbb0]> dcu entry0
-Continue until 0x55ca0f427100
-hit breakpoint at: 0x55ca0f427100
-
 [0x55ca0f427100]> dmm
 0x55ca0f426000 0x55ca0f427000  /tmp/hello_world
 0x7f52c48c8000 0x7f52c48ec000  /usr/lib64/libc.so.6
@@ -136,7 +130,7 @@ nth  paddr      vaddr          bind type size lib name
 Similar to the `dm.` command, with `dmi.` you can see the closest symbol to the current address:
 
 ```
-[0x55ca0f427100]> dmi. libc system
+[0x55ca0f427100]> dmi.
 [Symbols]
 nth paddr      vaddr      bind   type   size lib name 
 ------------------------------------------------------

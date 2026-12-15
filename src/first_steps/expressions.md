@@ -16,47 +16,61 @@ Usage: %[?]   # Math commands
 | %b64 <str>             # Encode <str> in Base64
 | %b64- <str>            # Decode <str> from Base64
 | %btw <first> <middle> <last> # Check if <middle> number is between <first> and <last>
-| %B <mode>              # Get boundaries (start addr, stop addr) of different modes in Core.
+| %B[jt]                 # Prints the search boundaries based on the search.in mode.
 | %h <<str>>             # Print hash value of string <str>
 | %f <value> <bitstring> # bitstring manipulation.
 | %o <expr>              # Print <expr> in octal format
 | %u <expr>              # Convert <expr> to K, M, G, T etc... units
-| %v[xi?]                # Show value commands (see %v?? for more details)
+| %v[xi?]                # Show value commands
 | %= <expr>              # Update $? (last evaluated expression) with <expr>, without printing anything
 | %== <str1> <str2>      # Compare strings <str1> and <str2> and set $? register to cmp result
 | %+ <cmd>               # Execute command <cmd> if $? register is greater than 0
 | %- <cmd>               # Execute command <cmd> if $? register is less than 0
 | %! <cmd>               # Execute command <cmd> if $? is 0
 | %% <cmd>               # Execute command <cmd> if $? is not 0
-| %l[q] <str>            # Calculate length of string <str>. Quite mode stores value in `$?` register.
+| %l[q] <str>            # Calculate length of string <str>. Quiet mode stores value in `$?` register.
 | %X <expr>              # Show evaluated expression <expr> in hex
-| %x[+-]                 # String/Numeric to hex manipulation commands (see %x?? for more details)
+| %x[+-]                 # String/Numeric to hex manipulation commands
 | %s <start> <stop> <step> # Generate sequence of numbers from <start> to <stop> with <step> increments
 | %P [<paddr>]           # Convert physical to virtual address
 | %p [<vaddr>]           # Virtual to physical address conversion
 | %_ <input>             # HUD input
-| %i[?]                  # Input commands (see %i?? for more details)
+| %i[?]                  # Input commands
 | %w <addr>              # Get references of given address
+
+Detailed help for % <expr> is provided by %??.
 ```
 
-The supported arithmetic operations include:
+The supported operations include (listed from the highest to the lowest precedence; note that this order differs from
+C, for example the bitwise operators bind tighter than the comparisons):
 
-- `+`: addition
-- `-`: subtraction
+- `+`, `-`, `~`, `!`: unary plus, negation, bitwise not (complement) and logical not (they bind tighter than `**`,
+  so `-2**2` is 4)
+- `**`: power (note that `^` is xor, not power)
+- `log`: logarithm (`<base> log <value>`)
 - `*`: multiplication
 - `/`: division
-- `%`: modulus
-- `**`: power
-- `>`: shift right
-- `<`: shift left
-- `~`: bitwise not (complement, logical negation)
-- `|`: bitwise or (logical or)
-- `&`: bitwise and (logical and)
-- `^`: bitwise xor (logical xor)
-- `#`: rotate left
-- `$`: rotate right
+- `%` or `mod`: modulus
+- `sdiv`, `smod`: signed division and signed modulus
+- `+`: addition
+- `-`: subtraction
+- `<<`: logical shift left
+- `>>`: logical shift right
+- `sar`: arithmetic (sign-extending) shift right
+- `<<<`: rotate left
+- `>>>`: rotate right
+- `&`: bitwise and
+- `^`: bitwise xor
+- `|`: bitwise or
+- `<`, `<=`, `>`, `>=`: comparisons, they yield 0 or 1
+- `==`, `!=`: equality, they yield 0 or 1
+- `cond ? a : b`: ternary conditional
 
-These operations are constrained to `64-bit integers` and `64-bit floating points`.
+Expressions can also contain variables (`x=10; x*4`) and built-in functions such as `min(0x10, 0x20)`, `entropy(<addr>, <len>)` or `sha256(<addr>, <len>)` (see `%??` for the full syntax).
+
+Values are 64-bit by default. A literal followed by `u<width>` is a bit-vector of that width (e.g. `255u8 + 1u8` wraps around to `0x00`), and results that do not fit in 64 bits are printed as big numbers (e.g. `% 2**64`).
+
+Some of these characters (`|` and `>`) are also used by the rizin command line itself (pipe and redirection), so quote the expression when it contains them (see the examples below).
 
 ```bash
 [0x00000000]> %vi 0x8048000
@@ -95,9 +109,9 @@ octal   03
 unit    3
 segment 0000:0003
 string  "\x03"
-fvalue  2.0
-float   2.000000f
-double  2.000000
+fvalue  3.0
+float   3.000000f
+double  3.000000
 binary  0b00000011
 trits   0t10
 [0x00000000]> %vi 1 \| 2
@@ -168,12 +182,12 @@ Rizin variables:
 | $Xn      # get nth xref of function
 | flag     # offset of flag
 | ${ev}    # get value of eval <config variable <ev>
-| $alias   # alias commands (simple macros)
+| $alias   # alias commands (simple macros, see $?)
 | $e{flag} # end of <flag> (flag->offset + flag->size)
 | $k{kv}   # get value of an sdb query value
 | $r{reg}  # get value of named register <reg>
 | $s{flag} # get size of <flag>
-[0x00005fa0]> % $m + $l
+[0x00005620]> % $m + $l
 int32   3
 uint32  3
 hex     0x3
@@ -181,9 +195,9 @@ octal   03
 unit    3
 segment 0000:0003
 string  "\x03"
-fvalue  18446744073709551616.0
-float   18446744073709551616.000000f
-double  18446744073709551616.000000
+fvalue  3.0
+float   3.000000f
+double  3.000000
 binary  0b00000011
 trits   0t10
 ```

@@ -19,42 +19,42 @@ The `rz-bin` utility serves the purpose of extracting information from executabl
 ```
 $ rz-bin -I unknown.bin
 [Info]
-arch     x86
-cpu      N/A
-baddr    0x00000000
-binsz    0x000213b3
-bintype  elf
-bits     64
-class    ELF64
-compiler GCC: (GNU) 13.2.1 20230801
-dbg_file N/A
-endian   LE
-hdr.csum N/A
-guid     N/A
-intrp    /lib64/ld-linux-x86-64.so.2
-laddr    0x00000000
-lang     c
-machine  AMD x86-64 architecture
-maxopsz  16
-minopsz  1
-os       linux
-cc       N/A
-pcalign  0
-relro    full
-rpath    NONE
-subsys   linux
-stripped true
-crypto   false
-havecode true
-va       true
-sanitiz  false
-static   false
-linenum  false
-lsyms    false
-canary   true
-PIE      true
-RELROCS  false
-NX       true
+arch           x86
+cpu            N/A
+features       N/A
+baddr          0x00000000
+binsz          0x000283ad
+bintype        elf
+bits           64
+class          ELF64
+compiler       GCC: (GNU) 16.2.1 20260810
+dbg_file       N/A
+endian         LE
+hdr.csum       N/A
+guid           N/A
+intrp          /lib64/ld-linux-x86-64.so.2
+laddr          0x00000000
+lang           c
+machine        AMD x86-64 architecture
+maxopsz        16
+minopsz        1
+os             linux
+cc             N/A
+pcalign        1
+relro          full
+rpath          NONE
+subsys         linux
+stripped       true
+havecode       true
+va             true
+static         false
+linenum        false
+lsyms          false
+canary         true
+pie            true
+relrocs        false
+nx             true
+fortify_source true
 ```
 
 ### rz-asm
@@ -125,13 +125,13 @@ $ ./hi
 hi!
 
 $ cat hi.c
-main@global(0,6) {
- write(1, "Hello0", 6);
- exit(0);
+int main() {
+  write(1, "Hello!\n", 7);
+  exit(0);
 }
-$ rz-gg hi.c
-$ ./hi.c.bin
-Hello
+$ rz-gg -O -F hi.c
+$ ./hi
+Hello!
 ```
 
 ### rz-run
@@ -199,7 +199,7 @@ $ rz-ax -b 01111001
 y
 
 $ rz-ax -S rizin
-72616461726532
+72697a696e
 
 $ rz-ax -s 617765736f6d65
 awesome

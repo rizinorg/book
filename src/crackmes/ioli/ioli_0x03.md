@@ -14,12 +14,20 @@ Checking for strings with `rz-bin -z ./crackme0x03` gives us the following resul
 ```
 $ rz-bin -z ./crackme0x03
 [Strings]
-nth paddr      vaddr      len size section type  string                    
----------------------------------------------------------------------------
-0   0x000005ec 0x080485ec 17  18   .rodata ascii Lqydolg#Sdvvzrug$
-1   0x000005fe 0x080485fe 17  18   .rodata ascii Sdvvzrug#RN$$$#=,
-2   0x00000610 0x08048610 24  25   .rodata ascii IOLI Crackme Level 0x03\n
-3   0x00000629 0x08048629 10  11   .rodata ascii Password: 
+     paddr      vaddr len size section type  string                    
+-----------------------------------------------------------------------
+0x00000249 0x08048249  14   15 .dynstr ascii __gmon_start__
+0x00000258 0x08048258   9   10 .dynstr ascii libc.so.6
+0x00000262 0x08048262   6    7 .dynstr ascii printf
+0x00000269 0x08048269   5    6 .dynstr ascii scanf
+0x0000026f 0x0804826f  14   15 .dynstr ascii _IO_stdin_used
+0x0000027e 0x0804827e  17   18 .dynstr ascii __libc_start_main
+0x00000290 0x08048290   6    7 .dynstr ascii strlen
+0x00000297 0x08048297   9   10 .dynstr ascii GLIBC_2.0
+0x000005ec 0x080485ec  17   18 .rodata ascii Lqydolg#Sdvvzrug$
+0x000005fe 0x080485fe  17   18 .rodata ascii Sdvvzrug#RN$$$#=,
+0x00000610 0x08048610  24   25 .rodata ascii IOLI Crackme Level 0x03\n
+0x00000629 0x08048629  10   11 .rodata ascii Password: 
 ```
 
 Note that the 'Invalid Password!' and the 'Password OK :)' strings have been seemingly replaced by random
@@ -134,10 +142,20 @@ $ rizin ./crackme0x03
 [0x08048360]> aaa
 [0x08048360]> fs strings
 [0x08048360]> fl
+0x08048249 15 str.gmon_start
+0x08048258 10 str.libc.so.6
+0x08048262 7 str.printf
+0x08048269 6 str.scanf
+0x0804826f 15 str.IO_stdin_used
+0x0804827e 18 str.libc_start_main
+0x08048290 7 str.strlen
+0x08048297 10 str.GLIBC_2.0
+0x080485e8 4 str.s
 0x080485ec 18 str.Lqydolg_Sdvvzrug
 0x080485fe 18 str.Sdvvzrug_RN
 0x08048610 25 str.IOLI_Crackme_Level_0x03
 0x08048629 11 str.Password:
+0x08048634 3 str.d
 [0x08048360]> pos 0x03 @ str.Lqydolg_Sdvvzrug @! 18
 - offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
 0x080485ec  496e 7661 6c69 6420 5061 7373 776f 7264  Invalid Password
@@ -159,10 +177,10 @@ We can see where on the stack local variables and arguments are using the `afvl`
 $ rizin -d ./crackme0x03
 [0xf7f04630]> aa
 [0xf7f04630]> afvl @ sym.shift
-var int32_t var_98h @ stack - 0x98
-var int32_t var_80h @ stack - 0x80
+var const char *var_98h @ stack - 0x98
+var unsigned long var_80h @ stack - 0x80
 var int32_t var_7ch @ stack - 0x7c
-arg int32_t arg_4h @ stack + 0x4
+arg const char *s @ stack + 0x4
 ```
 
 We can see that `s` starts at a 4 byte offset from the stack pointer.
@@ -202,27 +220,12 @@ esp = 0x00178000
 ebp = 0x00178000
 eip = 0x08048445
 eflags = 0x00000000
-[0x08048445]> V					# enter Visual mode
-# 'p' or 'P' to change visual mode
-# I prefer the [xaDvc] mode
-# use 's' to step in and 'S' to step over
-[0x08048442 [xaDvc]0 0% 265 ./crackme0x03]> diq;?0;f t.. @ sym.shift+46 # 0x8048442
-dead at 0x00000000
-- offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
-0x00178000  0000 0000 0000 0000 0000 0000 0000 0000  ................
-0x00178010  0000 0000 0000 0000 0000 0000 0000 0000  ................
-0x00178020  0000 0000 0000 0000 0000 0000 0000 0000  ................
-0x00178030  0000 0000 0000 0000 0000 0000 0000 0000  ................
-   oeax 0x00000000      eax 0x00000041      ebx 0x00000000      ecx 0x00000000
-    edx 0x00000000      esi 0x00000000      edi 0x00000000      esp 0x00178000
-    ebp 0x00178000      eip 0x08048445   eflags 0x00000000
-       :   0x08048442      0fb600         movzx eax, byte [eax]
-       :   ;-- eip:
-       :   0x08048445      2c03           sub al, 3
-       :   0x08048447      8802           mov byte [edx], al
-       :   0x08048449      8d4584         lea eax, [var_7ch]
-       :   0x0804844c      ff00           inc dword [eax]
-       :=< 0x0804844e      ebd4           jmp 0x8048424
-           ; CODE XREF from sym.shift @ 0x8048432
-           0x08048450      8d4588         lea eax, [var_78h]
+[0x08048445]> aes				# step: emulate the 'sub al, 0x03'
+[0x08048445]> ar eax
+eax = 0x0000003e
+[0x08048445]> ar eip
+eip = 0x08048447
 ```
+
+Use `aes [N]` to step the emulation (the `s` and `S` keys of Visual mode step the debugger, or the RzIL VM when there is
+no debugger, not the ESIL VM initialized above).

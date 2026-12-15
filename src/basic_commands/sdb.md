@@ -83,13 +83,12 @@ and check what is already _sdbized_.
 
 ```
 $ rizin -A hello_world
-[0x00001100]> k ** # list namespaces under analysis
+[0x00001090]> k ** # list namespaces under analysis
 analysis
 bin
 debug
-syscall
 
-[0x00001100]> k bin/**
+[0x00001090]> k bin/**
 cur
 fd.3
 ```
@@ -129,20 +128,15 @@ Get the value of a key
 k foo
 ```
 
-List all syscalls
+List the calling convention keys of the analysis
 
 ```
-k syscall/*~^0x
+k analysis/cc/*
 ```
 
-List all comments
-
 ```
-k analysis/meta/*~.C.
-```
-
-Show a comment at given offset:
-
-```
-k %analysis/meta/[1]meta.C.0x100005000
+[0x00001090]> k analysis/cc/*~:0..3
+cc.reg.arg0=rdi
+cc.reg.arg1=rsi
+cc.reg.arg2=rdx
 ```

@@ -14,12 +14,19 @@ Firstly, let's check it with rz-bin.
 ```
 $ rz-bin -z ./crackme0x02
 [Strings]
-nth paddr      vaddr      len size section type  string                    
----------------------------------------------------------------------------
-0   0x00000548 0x08048548 24  25   .rodata ascii IOLI Crackme Level 0x02\n
-1   0x00000561 0x08048561 10  11   .rodata ascii Password: 
-2   0x0000056f 0x0804856f 15  16   .rodata ascii Password OK :)\n
-3   0x0000057f 0x0804857f 18  19   .rodata ascii Invalid Password!\n
+     paddr      vaddr len size section type  string                    
+-----------------------------------------------------------------------
+0x00000235 0x08048235  14   15 .dynstr ascii __gmon_start__
+0x00000244 0x08048244   9   10 .dynstr ascii libc.so.6
+0x0000024e 0x0804824e   6    7 .dynstr ascii printf
+0x00000255 0x08048255   5    6 .dynstr ascii scanf
+0x0000025b 0x0804825b  14   15 .dynstr ascii _IO_stdin_used
+0x0000026a 0x0804826a  17   18 .dynstr ascii __libc_start_main
+0x0000027c 0x0804827c   9   10 .dynstr ascii GLIBC_2.0
+0x00000548 0x08048548  24   25 .rodata ascii IOLI Crackme Level 0x02\n
+0x00000561 0x08048561  10   11 .rodata ascii Password: 
+0x0000056f 0x0804856f  15   16 .rodata ascii Password OK :)\n
+0x0000057f 0x0804857f  18   19 .rodata ascii Invalid Password!\n
 ```
 
 Similar to 0x01, there's no explicit password string here. So, it's time to analyze it with Rizin.
@@ -39,38 +46,38 @@ $ rizin ./crackme0x02
 |           0x080483e5      mov   ebp, esp
 |           0x080483e7      sub   esp, 0x18
 |           0x080483ea      and   esp, 0xfffffff0
-|           0x080483ed      mov   eax, 0
-|           0x080483f2      add   eax, 0xf                             ; 15
-|           0x080483f5      add   eax, 0xf                             ; 15
-|           0x080483f8      shr   eax, 4
-|           0x080483fb      shl   eax, 4
+|           0x080483ed      mov   eax, 0x00
+|           0x080483f2      add   eax, 0x0f                            ; 0xf ; 15
+|           0x080483f5      add   eax, 0x0f                            ; 0xf ; 15
+|           0x080483f8      shr   eax, 0x04
+|           0x080483fb      shl   eax, 0x04
 |           0x080483fe      sub   esp, eax
 |           0x08048400      mov   dword [esp], str.IOLI_Crackme_Level_0x02 ; [0x8048548:4]=0x494c4f49 ; "IOLI Crackme Level 0x02\n"
-|           0x08048407      call  sym.imp.printf                       ; sym.imp.printf ; int printf(const char *format)
+|           0x08048407      call  sym.imp.printf                       ; int printf(const char *format)
 |           0x0804840c      mov   dword [esp], str.Password:           ; [0x8048561:4]=0x73736150 ; "Password: "
-|           0x08048413      call  sym.imp.printf                       ; sym.imp.printf ; int printf(const char *format)
-|           0x08048418      lea   eax, [var_8h]
+|           0x08048413      call  sym.imp.printf                       ; int printf(const char *format)
+|           0x08048418      lea   eax, dword [var_8h]
 |           0x0804841b      mov   dword [var_18h], eax
 |           0x0804841f      mov   dword [esp], 0x804856c               ; [0x804856c:4]=0x50006425
-|           0x08048426      call  sym.imp.scanf                        ; sym.imp.scanf ; int scanf(const char *format)
+|           0x08048426      call  sym.imp.scanf                        ; int scanf(const char *format)
 |           0x0804842b      mov   dword [var_ch], 0x5a                 ; 'Z' ; 90
 |           0x08048432      mov   dword [var_10h], 0x1ec               ; 492
 |           0x08048439      mov   edx, dword [var_10h]
-|           0x0804843c      lea   eax, [var_ch]
+|           0x0804843c      lea   eax, dword [var_ch]
 |           0x0804843f      add   dword [eax], edx
 |           0x08048441      mov   eax, dword [var_ch]
 |           0x08048444      imul  eax, dword [var_ch]
 |           0x08048448      mov   dword [var_10h], eax
 |           0x0804844b      mov   eax, dword [var_8h]
 |           0x0804844e      cmp   eax, dword [var_10h]
-|       ,=< 0x08048451      jne   0x8048461
+|       ,=< 0x08048451      jnz   0x8048461
 |       |   0x08048453      mov   dword [esp], str.Password_OK_:       ; [0x804856f:4]=0x73736150 ; "Password OK :)\n"
-|       |   0x0804845a      call  sym.imp.printf                       ; sym.imp.printf ; int printf(const char *format)
+|       |   0x0804845a      call  sym.imp.printf                       ; int printf(const char *format)
 |      ,==< 0x0804845f      jmp   0x804846d
 |      |`-> 0x08048461      mov   dword [esp], str.Invalid_Password    ; [0x804857f:4]=0x61766e49 ; "Invalid Password!\n"
-|      |    0x08048468      call  sym.imp.printf                       ; sym.imp.printf ; int printf(const char *format)
+|      |    0x08048468      call  sym.imp.printf                       ; int printf(const char *format)
 |      |    ; CODE XREF from main @ 0x804845f
-|      `--> 0x0804846d      mov   eax, 0
+|      `--> 0x0804846d      mov   eax, 0x00
 |           0x08048472      leave
 \           0x08048473      ret
 ```
@@ -80,7 +87,7 @@ this simple oneliner:
 
 ```
 [0x08048330]> pdf @ main~cmp
-│           0x0804844e      cmp   eax, dword [var_10h]
+| 0x0804844e      cmp   eax, dword [var_10h]
 ```
 
 Unfortunately, the variable compared to `eax` is stored in the stack. We can't check the value of this variable
@@ -90,12 +97,12 @@ the previous sequence. As the amount of code is relatively small, it can be easi
 for example:
 
 ```
-│           0x080483ed      mov   eax, 0
-│           0x080483f2      add   eax, 0xf                             ; 15
-│           0x080483f5      add   eax, 0xf                             ; 15
-│           0x080483f8      shr   eax, 4
-│           0x080483fb      shl   eax, 4
-│           0x080483fe      sub   esp, eax
+|           0x080483ed      mov   eax, 0x00
+|           0x080483f2      add   eax, 0x0f                            ; 0xf ; 15
+|           0x080483f5      add   eax, 0x0f                            ; 0xf ; 15
+|           0x080483f8      shr   eax, 0x04
+|           0x080483fb      shl   eax, 0x04
+|           0x080483fe      sub   esp, eax
 ```
 
 We can easily get the value of `eax`. It's 16.

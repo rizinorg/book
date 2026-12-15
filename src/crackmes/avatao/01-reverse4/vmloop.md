@@ -1,7 +1,7 @@
 ## .vmloop
 
 ```
-[offset]> fcn.vmloop
+[offset]> s fcn.vmloop
 ```
 
 ![vmloop bb-0a45](img/vmloop/bb-0a45.png)
@@ -26,19 +26,20 @@ arguments and local variables was not entirely correct), and we also know that
 *vmloop*'s first argument is the bytecode. So let's rename local_3:
 
 ```
-:> afvn local_3 bytecode
+:> afvn bytecode local_3
 ```
 
 Next, *sym.memory* is put into another local variable at *rbp-8* that rizin did not
 recognize. So let's define it!
 
 ```
-:> afv 8 memory qword
+:> afvs -8 memory int64_t
 ```
 
-> ***rizin tip***: The *afv [idx] [name] [type]* command is used to define local
-> variable at [frame pointer - idx] with the name [name] and type [type]. You
-> can also remove local variables using the *afv- [idx]* command.
+> ***rizin tip***: The *afvs [delta] [name] [type]* command is used to define a stack
+> variable at [frame pointer + delta] with the name [name] and type [type] (a
+> negative delta is a local variable, a positive one is an argument). You
+> can also remove local variables using the *afvs- [name]* command.
 
 In the next block, the program checks one byte of bytecode, and if it is 0, the
 function returns with 1.
@@ -218,7 +219,7 @@ the bytecode (1 byte instruction + 1 or 2 bytes arguments = 2 or 3) into a local
 variable at 0xc. rizin did not recognize this local var, so lets do it manually!
 
 ```
-:> afv 0xc instr_ptr_step dword
+:> afvs -0xc instr_ptr_step int32_t
 ```
 
 If we look at *instr_J* we can see that this is an exception to the above rule,
@@ -276,7 +277,7 @@ flag.
 The function this instruction calls is at offset 0x40080d, so lets seek there!
 
 ```
-[offset]> 0x40080d
+[offset]> s 0x40080d
 ```
 
 > ***rizin tip:*** In visual mode you can just hit \<Enter\> when the current line is
@@ -314,8 +315,8 @@ is really tiny, I am going to stick with my methodology, and rename the local
 vars:
 
 ```
-:> afvn local_1 arg1
-:> afvn local_2 arg2
+:> afvn arg1 local_1
+:> afvn arg2 local_2
 ```
 
 And we have arrived to the predicted switch-case statement, and we can see that
@@ -370,21 +371,21 @@ similar. We can use *rz-diff* to see the difference.
 > ***rizin tip:*** rz-diff is used to compare binary files. There's a few options
 > we can control the type of binary diffing the tool does, and to what kind of
 > output format we want. One of the cool features is that it can generate
-> [DarumGrim](http://www.darungrim.org/)-style bindiff graphs using the *-g*
+> [DarumGrim](http://www.darungrim.org/)-style bindiff graphs using the *-t graphs*
 > option.
 
 Since now we want to diff two functions from the same binary, we specify the
-offsets with *-g*, and use reverse4 for both binaries. Also, we create the
+offsets with *-0* and *-1*, and use reverse4 for both binaries. Also, we create the
 graphs for comparing *instr_A* to *instr_S* and for comparing *instr_S* to
 *instr_A*.
 
 ```
-[0x00 ~]$ rz-diff -g 0x40080d,0x40089f  reverse4 reverse4 | xdot -
+[0x00 ~]$ rz-diff -t graphs -0 0x40080d -1 0x40089f reverse4 reverse4 | xdot -
 ```
 ![instr_S graph1](img/instr_S/graph1.png)
 
 ```
-[0x00 ~]$ rz-diff -g 0x40089f,0x40080d  reverse4 reverse4 | xdot -
+[0x00 ~]$ rz-diff -t graphs -0 0x40089f -1 0x40080d reverse4 reverse4 | xdot -
 ```
 ![instr_S graph2](img/instr_S/graph2.png)
 
@@ -423,9 +424,9 @@ Again, simple: it calls *instr_S(arg1, 1)*.
 It's local var rename time again!
 
 ```
-:> afvn local_0_1 const_M
-:> afvn local_0_2 const_P
-:> afvn local_3 arg1
+:> afvn const_M local_0_1
+:> afvn const_P local_0_2
+:> afvn arg1 local_3
 ```
 
 ![instr_P](img/instr_P/instr_P.png)
@@ -444,7 +445,7 @@ MuCH reV3rse!" string, but remember, this is also the one that can be used only
 Another simple one, rename local vars anyway!
 
 ```
-:> afvn local_1 arg1
+:> afvn arg1 local_1
 ```
 
 ![instr_X](img/instr_X/instr_X.png)
@@ -457,8 +458,8 @@ This one is not as simple as the previous ones, but it's not that complicated
 either. Since I'm obviously obsessed with variable renaming:
 
 ```
-:> afvn local_3 arg1
-:> afvn local_0_4 arg1_and_0x3f
+:> afvn arg1 local_3
+:> afvn arg1_and_0x3f local_0_4
 ```
 
 ![instr_J](img/instr_J/instr_J.png)

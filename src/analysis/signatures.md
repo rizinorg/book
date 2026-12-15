@@ -16,7 +16,7 @@ Usage: F<cdsfal>   # FLIRT signature management
 | Fs <filename> # Open a FLIRT file (.pat or .sig) and tries to apply the signatures to the loaded binary
 | Ff            # Outputs the flirt function signature info
 | Fa [<filter>] # Apply signatures from sigdb
-| Fl[t]         # Lists all available signatures in sigdb
+| Fl[jt]        # Lists all available signatures in sigdb
 ```
 
 ## Signature matching
@@ -45,8 +45,11 @@ An example of selecting sigdb signatures via `Fa` could be:
 [0x00409c70]> Fa?
 Usage: Fa [<filter>]   # Apply signatures from sigdb
 [0x00409c70]> Fl?
-Usage: Fl[t]   # Lists all available signatures in sigdb (table mode)
-| Flt    # Lists all available signatures in sigdb (table mode)
+Usage: Fl[jt]   # Lists all available signatures in sigdb (table mode)
+| Flj     # Lists all available signatures in sigdb (JSON mode)
+| Flt     # Lists all available signatures in sigdb (table mode)
+
+Table queries are colon-attached (e.g. Fl:<query>). Run 'Fl:?' for query help.
 [0x00409c70]> Flt:name/str/gcc
 bin arch bits name                 modules details                                          
 --------------------------------------------------------------------------------------------
@@ -93,7 +96,7 @@ You can generate the signature by invoking the `Fc <filename>` command. You can 
     - `flirt.ignore.unknown`: When enabled, during FLIRT creation, it will disregard any function starting with `fcn.`, `default: true`.
     - `flirt.node.optimize`: FLIRT optimization option when creating a signature file (none: 0, normal: 1, smallest: 2), `default: 2`.
 - `.sig` (compressed format) specific options: 
-    - `flirt.sig.deflate`: Enables or disables the FLIRT zlib compression when creating a signature file (available only for .sig files), `default: true`.
+    - `flirt.sig.deflate`: Enables or disables the FLIRT zlib compression when creating a signature file (available only for .sig files), `default: false`.
     - `flirt.sig.file`: FLIRT file list (comma separated) for `.sig` format (msdos, win, os2, netware, unix, other, all, none), `default: all`.
     - `flirt.sig.library`: FLIRT library name for `.sig` format, `default: Built with rizin x.y.z`.
     - `flirt.sig.os`: FLIRT operating system list (comma separated) for `.sig` format (aixar, aout, ar, bin, coff, dos:com, dos:com:old, dos:exe, dos:exe:old, dosdrv, elf, intelhex, le, loader, lx, moshex, ne, nlm, omf, omflib, pe, pilot, srec, w32run, zip, all, none), `default: all`.

@@ -6,13 +6,15 @@ Rizin can manipulate a loaded binary file in many ways. You can resize the file,
 new bytes (shifting data to the end of the block or file), or simply overwrite bytes. New data may be given as
 a wide-string, assembler instructions, or the data may be read in from another file.
 
-Resize the file using the `r` command. It accepts a numeric argument. A positive value sets a new size for the file.
-A negative one will truncate the file to the current seek position minus N bytes.
+Resize the file using the `r` command. It accepts a numeric argument which sets a new size for the file.
 
 ```
 r 1024      ; resize the file to 1024 bytes
-r -10 @ 33  ; strip 10 bytes at offset 33
+r- 10 @ 33  ; strip 10 bytes at offset 33
 ```
+
+The `r?` help also lists `r+ <num>` (insert `num` bytes at the current seek and move the following data up), for
+example `r+ 4 @ 33`. `r- <num>` removes `num` bytes at the current seek and moves the following data down.
 
 Write bytes using the `w` command. It accepts multiple input formats like inline assembly, endian-friendly dwords,
 files, hexpair files, wide strings:
@@ -29,7 +31,7 @@ Usage: w[?]   # Write commands
 | we<nsx>           # Extend write operations (insert bytes instead of replacing)
 | wu <file>         # Apply unified hex patch (see output of cu)
 | wr <len>          # Write <len> random bytes
-| wc[j*-+ip?]       # Write cache commands
+| wc[j-+ip?]        # Write cache commands
 | wz <string>       # Write zero-terminated string
 | wf[xfs]           # Write data from file, socket, offset
 | ww <string>       # Write wide (16-bit) little-endian string
@@ -87,24 +89,24 @@ It is possible to implement cipher-algorithms using rizin core primitives and `w
 xor(90) + add(01, 02):
 
 ```
-[0x7fcd6a891630]> px
-- offset -       0 1  2 3  4 5  6 7  8 9  A B  C D  E F
-0x7fcd6a891630  4889 e7e8 6839 0000 4989 c48b 05ef 1622
-0x7fcd6a891640  005a 488d 24c4 29c2 5248 89d6 4989 e548
-0x7fcd6a891650  83e4 f048 8b3d 061a 2200 498d 4cd5 1049
-0x7fcd6a891660  8d55 0831 ede8 06e2 0000 488d 15cf e600
-[0x7fcd6a891630]> wox 90
-[0x7fcd6a891630]> px
-- offset -       0 1  2 3  4 5  6 7  8 9  A B  C D  E F
-0x7fcd6a891630  d819 7778 d919 541b 90ca d81d c2d8 1946
-0x7fcd6a891640  1374 60d8 b290 d91d 1dc5 98a1 9090 d81d
-0x7fcd6a891650  90dc 197c 9f8f 1490 d81d 95d9 9f8f 1490
-0x7fcd6a891660  13d7 9491 9f8f 1490 13ff 9491 9f8f 1490
-[0x7fcd6a891630]> woa 01 02
-[0x7fcd6a891630]> px
-- offset -       0 1  2 3  4 5  6 7  8 9  A B  C D  E F
-0x7fcd6a891630  d91b 787a 91cc d91f 1476 61da 1ec7 99a3
-0x7fcd6a891640  91de 1a7e d91f 96db 14d9 9593 1401 9593
-0x7fcd6a891650  c4da 1a6d e89a d959 9192 9159 1cb1 d959
-0x7fcd6a891660  9192 79cb 81da 1652 81da 1456 a252 7c77
+[0x00001090]> px
+- offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
+0x00001090  f30f 1efa 31ed 4989 d15e 4889 e248 83e4  ....1.I..^H..H..
+0x000010a0  f050 5445 31c0 31c9 488d 3dda 0000 00ff  .PTE1.1.H.=.....
+0x000010b0  150b 2f00 00f4 662e 0f1f 8400 0000 0000  ../...f.........
+0x000010c0  488d 3d79 2f00 0048 8d05 722f 0000 4839  H.=y/..H..r/..H9
+[0x00001090]> wox 90
+[0x00001090]> px
+- offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
+0x00001090  639f 8e6a a17d d919 41ce d819 72d8 1374  c..j.}..A...r..t
+0x000010a0  60c0 c4d5 a150 a159 d81d ad4a 9090 906f  `....P.Y...J...o
+0x000010b0  859b bf90 9064 f6be 9f8f 1490 9090 9090  .....d..........
+0x000010c0  d81d ade9 bf90 90d8 1d95 e2bf 9090 d8a9  ................
+[0x00001090]> woa 01 02
+[0x00001090]> px
+- offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
+0x00001090  64a1 8f6c a27f da1b 42d0 d91b 73da 1476  d..l....B...s..v
+0x000010a0  61c2 c5d7 a252 a25b d91f ae4c 9192 9171  a....R.[...L...q
+0x000010b0  869d c092 9166 f7c0 a091 1592 9192 9192  .....f..........
+0x000010c0  d91f aeeb c092 91da 1e97 e3c1 9192 d9ab  ................
 ```

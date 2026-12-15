@@ -5,12 +5,21 @@ This is the fifth crackme.
 ```bash
 $ rz-bin -z ./crackme0x04
 [Strings]
-nth paddr      vaddr      len size section type  string                    
----------------------------------------------------------------------------
-0   0x0000063b 0x0804863b 13  14   .rodata ascii Password OK!\n
-1   0x00000649 0x08048649 20  21   .rodata ascii Password Incorrect!\n
-2   0x0000065e 0x0804865e 24  25   .rodata ascii IOLI Crackme Level 0x04\n
-3   0x00000677 0x08048677 10  11   .rodata ascii Password: 
+     paddr      vaddr len size section type  string                    
+-----------------------------------------------------------------------
+0x00000271 0x08048271  14   15 .dynstr ascii __gmon_start__
+0x00000280 0x08048280   9   10 .dynstr ascii libc.so.6
+0x0000028a 0x0804828a   6    7 .dynstr ascii printf
+0x00000291 0x08048291   6    7 .dynstr ascii sscanf
+0x00000298 0x08048298   4    5 .dynstr ascii exit
+0x0000029d 0x0804829d  14   15 .dynstr ascii _IO_stdin_used
+0x000002ac 0x080482ac  17   18 .dynstr ascii __libc_start_main
+0x000002be 0x080482be   6    7 .dynstr ascii strlen
+0x000002c5 0x080482c5   9   10 .dynstr ascii GLIBC_2.0
+0x0000063b 0x0804863b  13   14 .rodata ascii Password OK!\n
+0x00000649 0x08048649  20   21 .rodata ascii Password Incorrect!\n
+0x0000065e 0x0804865e  24   25 .rodata ascii IOLI Crackme Level 0x04\n
+0x00000677 0x08048677  10   11 .rodata ascii Password: 
 ```
 
 Checking for strings we see that our old friends "Password OK!" and "Password Incorrect!" are back in their unobfuscated
@@ -32,7 +41,7 @@ undefined4 main(void)
     sym.check((char *)&var_7ch);
     return 0;
 }
-[0x080483d0]> ps @ data.08048682 
+[0x080483d0]> ps @ 0x8048682 @! 2
 %s
 ```
 
@@ -73,7 +82,7 @@ void sym.check(char *s)
 
 [0x080483d0]> afvl @ sym.check
 var const char *format @ stack - 0x28
-var va_list args @ stack - 0x24
+var int32_t var_24h @ stack - 0x24
 var const char *var_11h @ stack - 0x11
 var unsigned long var_ch @ stack - 0xc
 var int32_t var_8h @ stack - 0x8
@@ -110,7 +119,7 @@ value of `var_ch`. We are going to be putting the breakpoint at the comparison o
 try to find it using `pdf @ sym.check`.
 
 ```bash
-[0x08048508]> pdf @ sym.check # find `cmp dword [var_ch], 0xf` 
+[0x08048508]> pdf @ sym.check # find `cmp dword [var_ch], 0x0f` 
 ...
 [0x08048508]> db @ 0x080484d6                       # set breakpoint
 [0x08048508]> dbc 'pxw 1 @ esp-0xc' @ 0x080484d6    # execute command on break

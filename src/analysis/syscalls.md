@@ -54,13 +54,13 @@ Rizin will push found syscalls to a special `syscall.` flagspace,
 which can be useful for automation purpose:
 
 ```
-[0x000187c2]> fs
-0    0 * imports
-1    0 * symbols
-2 1523 * functions
-3  420 * strings
-4  183 * syscalls
-[0x000187c2]> f~syscall
+[0x000187c2]> fsl
+ 1523 * functions
+    0 * imports
+  420 * strings
+    0 * symbols
+  183 * syscalls
+[0x000187c2]> fl~syscall
 ...
 0x000187c2 1 syscall.sd_ble_gap_disconnect.0
 0x000189ea 1 syscall.sd_ble_gatts_sys_attr_set

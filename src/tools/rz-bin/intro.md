@@ -8,7 +8,7 @@ entrypoint address, sections, architecture type.
 
 ```bash
 $ rz-bin -h
-Usage: rz-bin [-AcdeEghHiIjlLMqrRsSUvVxzZ] [-@ at] [-a arch] [-b bits] [-B addr]
+Usage: rz-bin [-AcdeEghHiIjlLMqRsSUvVxzZ] [-@ at] [-a arch] [-b bits] [-B addr]
               [-C F:C:D] [-f str] [-m addr] [-n str] [-N m:M] [-P pdb]
               [-o str] [-O str] [-k query] [-D lang symname] file
  -@ addr      Show section, symbol, or import at the given address
@@ -50,7 +50,6 @@ Usage: rz-bin [-AcdeEghHiIjlLMqrRsSUvVxzZ] [-@ at] [-a arch] [-b bits] [-B addr]
  -q           Quiet mode, just show fewer data
  -qq          Show less info (no offset/size for -z for ex.)
  -Q           Show load address used by dlopen (non-aslr libs)
- -r           Show output in rizin format
  -R           Show relocations
  -s           Symbols
  -S           Sections
@@ -76,9 +75,11 @@ Environment:
  RZ_BIN_MAXSTRBUF:        e search.str.max_length       # specify maximum buffer size
  RZ_BIN_PDBSERVER:        e pdb.server                  # use alternative PDB server
  RZ_BIN_PREFIX:           e bin.prefix                  # prefix symbols/sections/relocs with a specific string
- RZ_BIN_STRFILTER:        e bin.str.filter              # rizin -qc 'e bin.str.filter=??' -
+ RZ_BIN_STRFILTER:        e bin.str.filter              # rizin -qc 'e bin.str.filter=?' -
  RZ_BIN_STRPURGE:         e bin.str.purge               # try to purge false positives
  RZ_BIN_SYMSTORE:         e pdb.symstore                # path to downstream PDB symbol store
  RZ_CONFIG:                                             # config file
+ RZ_COLOR:                                              # enables/disables colors support
+ RZ_UTF8:                                               # enables/disables utf8 support
  RZ_NOPLUGINS:                                          # do not load plugins
 ```
