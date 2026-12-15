@@ -8,20 +8,43 @@ As mentioned a few times before there is an ability to sequence commands
 using `;` semicolon operator.
 
 ```
-[0x00404800]> pd 1 ; ao 1
-           0x00404800      b827e66100     mov eax, 0x61e627      ; "tab"
-address: 0x404800
-opcode: mov eax, 0x61e627
+[0x00001198]> pd 1 ; ao 1
+|           0x00001198      lea   rax, qword str.Hello                 ; 0x2004 ; "Hello "
+address: 0x1198
+opcode: lea rax, qword [rip+0xe65]
+disasm: lea rax, qword str.Hello
+pseudo: rax = qword str.Hello
+mnemonic: lea
+mask: ff000000000000
 prefix: 0
-bytes: b827e66100
-ptr: 0x0061e627
-refptr: 0
-size: 5
-type: mov
-esil: 6415911,rax,=
-stack: null
+id: 396
+bytes: 488d05650e0000
+ptr: 0x00002004
+disp: 0x00000e65
+refptr: 8
+size: 7
+sign: false
+type: lea
+cycles: 1
+esil: 0xe65,rip,+,rax,=
+rzil: (set rax (cast 64 false (+ (bv 64 0x119f) (bv 64 0xe65))))
+opex:
+  operands:
+    - type: "reg"
+      value: "rax"
+      write: true
+      nbits: 64
+    - type: "mem"
+      segment: "ds"
+      base: "rip"
+      scale: 0
+      disp: 3685
+      nbits: 64
+  rex: true
+  disp: 3685
+direction: ref
 family: cpu
-[0x00404800]>
+[0x00001198]>
 ```
 
 It simply runs the second command after finishing the first one, like in a shell.
@@ -39,40 +62,61 @@ There is a similar way to sequence rizin commands, using the backtick operator `
 undergo command substitution and the output will be used as an argument of the command line.
 
 For example, we want to see a few bytes of the memory at the address referred to
-by the 'mov eax, addr' instruction. We can do that without jumping to it, using
+by the 'lea rax, [addr]' instruction. We can do that without jumping to it, using
 a sequence of commands:
 
 ```
-[0x00404800]> pd 1
-              0x00404800      b827e66100     mov eax, 0x61e627      ; "tab"
-[0x00404800]> ao
-address: 0x404800
-opcode: mov eax, 0x61e627
+[0x00001198]> pd 1
+|           0x00001198      lea   rax, qword str.Hello                 ; 0x2004 ; "Hello "
+[0x00001198]> ao
+address: 0x1198
+opcode: lea rax, qword [rip+0xe65]
+disasm: lea rax, qword str.Hello
+pseudo: rax = qword str.Hello
+mnemonic: lea
+mask: ff000000000000
 prefix: 0
-bytes: b827e66100
-ptr: 0x0061e627
-refptr: 0
-size: 5
-type: mov
-esil: 6415911,rax,=
-stack: null
+id: 396
+bytes: 488d05650e0000
+ptr: 0x00002004
+disp: 0x00000e65
+refptr: 8
+size: 7
+sign: false
+type: lea
+cycles: 1
+esil: 0xe65,rip,+,rax,=
+rzil: (set rax (cast 64 false (+ (bv 64 0x119f) (bv 64 0xe65))))
+opex:
+  operands:
+    - type: "reg"
+      value: "rax"
+      write: true
+      nbits: 64
+    - type: "mem"
+      segment: "ds"
+      base: "rip"
+      scale: 0
+      disp: 3685
+      nbits: 64
+  rex: true
+  disp: 3685
+direction: ref
 family: cpu
-
-[0x00404800]> ao~ptr[1]
-0x0061e627
-0
-
-[0x00404800]> px 10 @ `ao~ptr[1]`
+[0x00001198]> ao~ptr[1]
+0x00002004
+8
+[0x00001198]> px 10 @ `ao~ptr[1]`
 - offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
-0x0061e627  7461 6200 2e69 6e74 6572                 tab..inter
+0x00002004  4865 6c6c 6f20 0077 6f72                 Hello .wor
 ```
 
 And of course it's possible to redirect the output of a rizin command into a file, using the `>` and `>>`
 commands
 
 ```
-[0x00404800]> px 10 @ `ao~ptr[1]` > example.txt
-[0x00404800]> px 10 @ `ao~ptr[1]` >> example.txt
+[0x00001198]> px 10 @ `ao~ptr[1]` > example.txt
+[0x00001198]> px 10 @ `ao~ptr[1]` >> example.txt
 ```
 
 The `%$?` command describes several helpful variables you can use to do similar actions even more

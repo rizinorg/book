@@ -19,27 +19,27 @@ around a binary and getting information about it.
 | aa[a]                   | Auto analyze (three `a` for more)       |
 | afl                     | List functions                          |
 | afvl                    | List function local vars and args       |
-| avg                     | List globals                            |
+| avgl                    | List globals                            |
 | t                       | List types                              |
 | iz[z]                   | List strings (two `z` for more)         |
 | pdf @ [funcname](Tab)   | Disassemble function (main, fcn, etc)   |
 | x [nbytes]              | Hexdump of nbytes, $b by default        |
-| wx [nbytes]             | Write hexadecimal string                |
+| wx <hex>                | Write hexadecimal string                |
 | axt @ [flag/address]    | Find cross reference to a flag/address  |
 
 ## Flags
 
-Flags are like bookmarks, but they carry some extra information like size, tags or associated flagspace. Use `f` commands to list, set, get them.
+Flags are like bookmarks, but they carry some extra information like size, tags or associated flagspace. Use `f` commands to set, get and list (`fl`) them.
 
 | Command             | Description           |
 |:--------------------|:----------------------|
 | f name              | Add flag "name"       |
 | f- name             | Remove flag "name"    |
 | fl                  | List flags            |
-| fd $$               | Describe an offset    |
+| fd @ offset         | Describe an offset    |
 | fN [name]           | Show the real name    |
-| fx [flagname]       | Show hexdump of flag  |
-| fC [name] [comment] | Set flag comment      |
+| fx <name>           | Show hexdump of flag  |
+| fC <name> [comment] | Set flag comment      |
 
 ## Functions and variables
 
@@ -48,7 +48,7 @@ Functions appear after auto-analysis or after adding them manually with the `af`
 | Command             | Description               |
 |:--------------------|:--------------------------|
 | af                  | Analyze function          |
-| af- name            | Remove function "name"    |
+| af-                 | Remove function at the current offset (`af- @ name` to remove "name") |
 | afb                 | List basic blocks         |
 | afi                 | Show function information |
 | afs                 | Show function signature   |
@@ -61,8 +61,8 @@ Global variables appear after auto-analysis or after adding them manually.
 
 | Command             | Description               |
 |:--------------------|:--------------------------|
-| avg                 | Show all globals          |
-| avg name            | Show global "name"        |
+| avgl                | Show all globals          |
+| avgl name           | Show global "name"        |
 | avga name type      | Add global variable       |
 | avgp name           | Print global variable     |
 | avgx name           | Show xrefs to the global  |
@@ -107,36 +107,35 @@ have to press keys to get the actions happen instead of commands.
 | p/P            | Rotate modes (hex, disasm, debug, words, buf)     |
 | c              | Toggle (c)ursor                                   |
 | q              | Back to rizin shell                               |
-| hjkl           | Move around (or HJKL) (left-down-up-right)        |
+| hjkl           | Move around (HJKL select in cursor mode) (left-down-up-right) |
 | Enter          | Follow address of jump/call                       |
 | sS             | Step/step over                                    |
-| o              | Toggle asm.pseudo and asm.esil                    |
+| o/O            | Rotate between different formats (next/prev)      |
 | .              | Seek to program counter                           |
 | /              | In cursor mode, search in current block           |
 | :cmd           | Run rizin command                                 |
 | ;[-]cmt        | Add/remove comment                                |
 | /*+-[]         | Change block size, [] = resize hex.cols           |
 | <,>            | Seek aligned to block size                        |
-| i/a/A          | (i)nsert hex, (a)ssemble code, visual (A)ssembler |
-| b              | Toggle breakpoint                                 |
-| B              | Browse evals, symbols, flags, classes, ...        |
+| i/a/A          | (i)nsert hex or string, (a)ssemble code, visual (A)ssembler |
+| b              | Browse evals, symbols, flags, classes, ...        |
+| B              | Toggle breakpoint                                 |
 | d[f?]          | Define function, data, code, ..                   |
 | D              | Enter visual diff mode (set diff.from/to)         |
 | e              | Edit eval configuration variables                 |
 | f/F            | Set/unset flag                                    |
-| gG             | Go seek to begin and end of file (0-$s)           |
+| g              | Go seek to given offset (`gg`/`gG` seek to begin/end of file) |
 | mK/’K          | Mark/go to Key (any key)                          |
 | n/N            | Seek next/prev function/flag/hit (scr.nkey)       |
 | C              | Toggle (C)olors                                   |
-| R              | Randomize color palette (ecr)                     |
+| R              | Change the theme or randomize colors if scr.randpal is true |
 | tT             | Tab related. see also [tab](../visual_mode/visual_panels.md)     |
 | v              | Visual code analysis menu                         |
-| V              | (V)iew graph (agv?)                               |
+| V              | (V)iew interactive ascii art function graph (agfv) |
 | wW             | Seek cursor to next/prev word                     |
 | uU             | Undo/redo seek                                    |
-| x              | Show xrefs of current func from/to data/code      |
+| xX             | Show xrefs of current func from/to data/code      |
 | yY             | Copy and paste selection                          |
-| z              | fold/unfold comments in disassembly               |
 
 ## Searching
 
@@ -146,29 +145,26 @@ where the `/` command may search for the given value.
 
 | Command        | Description                                   |
 |:---------------|:----------------------------------------------|
-| / foo\00       | Search for string ’foo\0’                     |
-| /b             | Search backwards                              |
-| //             | Repeat last search                            |
-| /w foo         | Search for wide string ’f\0o\0o\0’            |
-| /wi foo        | Search for wide string ignoring case          |
-| /! ff          | Search for first occurrence not matching      |
-| /i foo         | Search for string ’foo’ ignoring case         |
-| /e /E.F/i      | Match regular expression                      |
-| /x a1b2c3      | Search for bytes; spaces and uppercase nibbles are allowed, same as /x A1 B2 C3|
+| /z foo         | Search for string ’foo’                       |
+| /x 666f6f00    | Search for bytes of string ’foo\0’            |
+| /z foo l utf16le | Search for wide string ’f\0o\0o\0’         |
+| /z foo li utf16le | Search for wide string ignoring case       |
+| /z foo li      | Search for string ’foo’ ignoring case         |
+| /z E.F ri      | Match regular expression ignoring case        |
+| /x a1b2c3      | Search for bytes; uppercase nibbles are allowed (`/x A1B2C3`), spaces are not|
 | /x a1..c3      | Search for bytes ignoring some nibbles (auto-generates mask, in this example: ff00ff)|
 | /x a1b2:fff3   | Search for bytes with mask (specify individual bits)|
 | /d 101112      | Search for a deltified sequence of bytes      |
-| /!x 00         | Inverse hexa search (find first byte != 0x00) |
-| /c jmp [esp]   | Search for asm code (see search.asmstr)       |
+| /aa jmp [esp]  | Search for approximated asm code (case insensitive) |
 | /a jmp eax     | Assemble opcode and search its bytes          |
-| /A             | Search for AES expanded keys                  |
+| /cm aes128     | Search for AES expanded keys (also aes192, aes256) |
 | /r sym.printf  | Analyze opcode reference an offset            |
 | /R             | Search for ROP gadgets                        |
-| /P             | Show offset of previous instruction           |
+| /o [n]         | Show offset of n instructions backward        |
 | /m magicfile   | Search for matching magic file                |
 | /p patternsize | Search for pattern of given size              |
-| /z min max     | Search for strings of given size              |
-| /v[?248] num   | Look for a asm.bigendian 32bit value          |
+| /P patternsize | Search similar blocks                         |
+| /v4 num        | Look for a cfg.bigendian 32bit value          |
 
 ## Usable variables in expression
 
@@ -184,7 +180,7 @@ All commands in rizin that accept a number supports the use of those variables.
 | $?            | last comparison value                                       |
 | $B            | base address (aligned lowest map address)                   |
 | $b            | block size                                                  |
-| $D            | current debug map base address ?v $D @ rsp                  |
+| $D            | current debug map base address %v $D @ rsp                  |
 | $DB           | same as dbg.baddr, progam base address                      |
 | $Fb           | begin of basic block                                        |
 | $FB           | begin of function                                           |

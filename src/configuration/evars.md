@@ -16,19 +16,21 @@ Example:
       scr.color.grep: Enable colors when using ~grep
        scr.color.ops: Colorize numbers and registers in opcodes
       scr.color.pipe: Enable colors when using pipes
-[0x00000000]> el* scr.color
-e scr.color=3
-e scr.color.args=true
-e scr.color.bytes=true
-e scr.color.grep=false
-e scr.color.ops=true
-e scr.color.pipe=false
+[0x00000000]> elq scr.color
+scr.color=1
+scr.color.args=true
+scr.color.bytes=true
+scr.color.grep=false
+scr.color.ops=true
+scr.color.pipe=false
 [0x00000000]> e scr.color=2
 ```
 
 ## Assembly Configuration
 
 This section provides instructions on altering the behavior of the assembler and disassembler.
+
+Note: the function headers shown in the disassembly examples below (the `stack:` and `rg:` lines) are printed with `e asm.var.summary=1`; by default (`asm.var.summary=0`) every variable of the function is listed instead.
 
 ### asm.arch: `string`
 
@@ -178,7 +180,7 @@ The `asm.sub.jmp` configuration variable substitutes jump, call, and branch targ
 
 ### asm.sub.reg: `bool`
 
-asm.sub.reg Replace register names with arguments or their associated role alias.
+The `asm.sub.reg` configuration variable substitutes register names with their associated role name (see `drp~=`).
 
 For example, if you have something like this:
 
@@ -211,21 +213,22 @@ For example, if you have something like this:
 The `asm.sub.rel` configuration variable, when set to true, substitutes expressions relative to the Program Counter in the disassembly. When activated, it displays the references as string references.
 
 ```bash
-[0x00004050]> pd 30 @e:asm.sub.rel=false ~lea
-|     |||   0x000040bb      lea   rsi, [rip + 0x15f51]                 ; str..libs
-[0x00004050]> pd 30 @e:asm.sub.rel=true ~lea
-|     |||   0x000040bb      lea   rsi, str..libs                       ; 0x1a013 ; "/.libs/" ; const char *s2
+[0x00001170]> pd 30 @e:asm.sub.rel=false ~libs
+| 0x0000119b      lea   rsi, qword [rip+0xe62]                         ; str..libs
+|                                                                      ; 0x2004 ; "/.libs/"
+[0x00001170]> pd 30 @e:asm.sub.rel=true ~libs
+| 0x0000119b      lea   rsi, qword str..libs                           ; 0x2004 ; "/.libs/"
 ```
 
 ### asm.sub.section: `bool`
 
-The `asm.sub.section` configuration variable, when set, prefixes offsets in the disassembly with the name of the section or map.
+The `asm.sub.section` configuration variable, when set, prefixes the value read from a memory reference (shown in the comment of the instruction) with the name of the section that contains it.
 
 ```bash
-[0x00004050]> pd 30 @e:asm.sub.rel=false ~lea
-0x000067ea      488d0def0c01.  lea rcx, [0x000174e0]
-[0x00004050]> pd 30 @e:asm.sub.rel=true ~lea
-0x000067ea      488d0def0c01.  lea rcx, [fmap.LOAD1.0x000174e0]
+[0x00005620]> pd 1 @ 0x56db @e:asm.sub.section=false
+            0x000056db      mov   rdi, qword [0x00028008]              ; [0x28008:8]=0x28008
+[0x00005620]> pd 1 @ 0x56db @e:asm.sub.section=true
+            0x000056db      mov   rdi, qword [0x00028008]              ; [0x28008:8]=.data.0x28008
 ```
 
 ### asm.sub.varonly: `bool`
@@ -272,54 +275,51 @@ The `asm.sub.varonly` configuration variable, when enabled, substitutes the vari
 The `asm.syntax` configuration variable enables you to change the syntax flavor for disassembler syntax. Supported values can be queried using `e asm.syntax=?`.
 
 ```bash
-[0x00004050]> pd 10 @e:asm.syntax=att
-            ; DATA XREF from entry0 @ 0x5fb8
-            ; DATA XREF from fcn.00015be0 @ 0x17078
-/ int main(int argc, char **argv, char **envp);
-| stack: 29 (vars 29, args 0)
-| rg: 2 (vars 0, args 2)
-|           0x00004050      endbr64
-|           0x00004054      pushq %r15
-|           0x00004056      pushq %r14
-|           0x00004058      pushq %r13
-|           0x0000405a      pushq %r12
-|           0x0000405c      pushq %rbp
-|           0x0000405d      pushq %rbx
-|           0x0000405e      subq  $0xf8, %rsp
-|           0x00004065      movq  (%rsi), %rbx                         ; argv
-|           0x00004068      movl  %edi, var_118h                       ; argc
-[0x00004050]> pd 10 @e:asm.syntax=masm
-            ; DATA XREF from entry0 @ 0x5fb8
-            ; DATA XREF from fcn.00015be0 @ 0x17078
-/ int main(int argc, char **argv, char **envp);
-| stack: 29 (vars 29, args 0)
-| rg: 2 (vars 0, args 2)
-|           0x00004050      endbr64
-|           0x00004054      push  r15
-|           0x00004056      push  r14
-|           0x00004058      push  r13
-|           0x0000405a      push  r12
-|           0x0000405c      push  rbp
-|           0x0000405d      push  rbx
-|           0x0000405e      sub   rsp, 0f8h
-|           0x00004065      mov   rbx, qword [rsi]                     ; argv
-|           0x00004068      mov   dword [var_118h], edi                ; argc
-[0x00004050]> pd 10 @e:asm.syntax=intel
-            ; DATA XREF from entry0 @ 0x5fb8
-            ; DATA XREF from fcn.00015be0 @ 0x17078
-/ int main(int argc, char **argv, char **envp);
-| stack: 29 (vars 29, args 0)
-| rg: 2 (vars 0, args 2)
-|           0x00004050      endbr64
-|           0x00004054      push  r15
-|           0x00004056      push  r14
-|           0x00004058      push  r13
-|           0x0000405a      push  r12
-|           0x0000405c      push  rbp
-|           0x0000405d      push  rbx
-|           0x0000405e      sub   rsp, 0xf8
-|           0x00004065      mov   rbx, qword [rsi]                     ; argv
-|           0x00004068      mov   dword [var_118h], edi                ; argc
+[0x00001170]> pd 10 @e:asm.syntax=att
+            ; DATA XREF from entry0 @ 0x1088
+/ main();
+| stack: 7 (vars 7, args 0)
+| rg: 0 (vars 0, args 0)
+|           0x00001170      push  %rbp
+|           0x00001171      mov   %rsp, %rbp
+|           0x00001174      sub   $0x70, %rsp
+|           0x00001178      movq  %fs:0x28, %rax
+|           0x00001181      movq  %rax, var_10h
+|           0x00001185      movl  $0x00, var_5ch
+|           0x0000118c      movl  %edi, var_60h
+|           0x0000118f      movq  %rsi, var_68h
+|           0x00001193      movq  %rdx, var_70h
+|           0x00001197      lea   var_58h, %rdi
+[0x00001170]> pd 10 @e:asm.syntax=masm
+            ; DATA XREF from entry0 @ 0x1088
+/ main();
+| stack: 7 (vars 7, args 0)
+| rg: 0 (vars 0, args 0)
+|           0x00001170      push  rbp
+|           0x00001171      mov   rbp, rsp
+|           0x00001174      sub   rsp, 70h
+|           0x00001178      mov   rax, qword fs:[$+28h]
+|           0x00001181      mov   qword [var_10h], rax
+|           0x00001185      mov   dword [var_5ch], 0h
+|           0x0000118c      mov   dword [var_60h], edi
+|           0x0000118f      mov   qword [var_68h], rsi
+|           0x00001193      mov   qword [var_70h], rdx
+|           0x00001197      lea   rdi, qword [var_58h]
+[0x00001170]> pd 10 @e:asm.syntax=intel
+            ; DATA XREF from entry0 @ 0x1088
+/ main();
+| stack: 7 (vars 7, args 0)
+| rg: 0 (vars 0, args 0)
+|           0x00001170      push  rbp
+|           0x00001171      mov   rbp, rsp
+|           0x00001174      sub   rsp, 0x70
+|           0x00001178      mov   rax, qword fs:[0x28]
+|           0x00001181      mov   qword [var_10h], rax
+|           0x00001185      mov   dword [var_5ch], 0x00
+|           0x0000118c      mov   dword [var_60h], edi
+|           0x0000118f      mov   qword [var_68h], rsi
+|           0x00001193      mov   qword [var_70h], rdx
+|           0x00001197      lea   rdi, qword [var_58h]
 ```
 
 ### asm.tabs: `int`
@@ -433,7 +433,7 @@ For instance, if you prefer the disassembly view every time you initiate visual 
 
 The variable `scr.seek` can be assigned a full-featured expression or a pointer/flag (e.g., `eip`). When configured, Rizin will initialize the seek position to the specified value upon startup.
 
-### scr.scrollbar: `bool`
+### scr.scrollbar: `int`
 
 When you have configured any [flagzones](../basic_commands/flags.html#flag-zones) (`fz?`), the `scr.scrollbar` variable facilitates the display of the scrollbar alongside the flagzones in Visual mode. Set it to `1` for displaying the scrollbar at the right end, `2` for the top, and `3` to position it at the bottom.
 
@@ -493,9 +493,9 @@ Rizin additionally supports custom fortunes. You can store your own fortunes in 
 
 Ensure to include these configurations in your `rizinrc` file to retain the changes when reopening Rizin.
 
-### cfg.newtab: `bool`
+### cfg.fortunes.clippy: `bool`
 
-Enabling the `cfg.newtab` variable results in the display of help messages alongside command names during tab completion for commands.
+When `cfg.fortunes.clippy` is set to `true`, the fortune messages are displayed with `clippy` instead of `echo`.
 
 ## Stack Configuration
 

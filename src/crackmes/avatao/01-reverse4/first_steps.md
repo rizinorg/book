@@ -67,8 +67,7 @@ It is a good practice to create a project, so we can save our progress, and we
 can come back at a later time:
 
 ```
-[0x00400720]> Ps avatao_reverse4
-avatao_reverse4
+[0x00400720]> Ps avatao_reverse4.rzdb
 [0x00400720]>
 ```
 
@@ -79,7 +78,7 @@ We can list all the strings rizin found:
 
 ```
 [0x00400720]> fs strings
-[0x00400720]> f
+[0x00400720]> fl
 0x00400e98 7 str.Wrong_
 0x00400e9f 27 str.We_are_in_the_outer_space_
 0x00400f80 18 str.Size_of_data:__u_n
@@ -93,9 +92,9 @@ We can list all the strings rizin found:
 
 > ***rizin tip***: rizin puts so-called flags on important/interesting offsets, and
 > organizes these flags into flagspaces (strings, functions, symbols, etc.) You
-> can list all flagspaces using *fs*, and switch the current one using
+> can list all flagspaces using *fsl*, and switch the current one using
 > *fs [flagspace]* (the default is \*, which means all the flagspaces). The
-> command *f* prints all flags from the currently selected flagspace(s).
+> command *fl* prints all flags from the currently selected flagspace(s).
 
 OK, the strings looks interesting, especially the one at 0x00400f92. It seems to
 hint that this crackme is based on a virtual machine. Keep that in mind!
@@ -108,7 +107,7 @@ figure out something from there. Nevertheless, I'll show you how to find where
 these strings are used:
 
 ```
-[0x00400720]> axt @@=`f~[0]`
+[0x00400720]> axt @@=`fl~[0]`
 d 0x400cb5 mov edi, str.Size_of_data:__u_n
 d 0x400d1d mov esi, str.Such_VM__MuCH_reV3rse_
 d 0x400d4d mov edi, str.Use_everything_
@@ -117,11 +116,11 @@ d 0x400db4 mov edi, str.You_won__The_flag_is:__s_n
 d 0x400dd2 mov edi, str.Your_getting_closer_
 ```
 
-> ***rizin tip***: We can list cross-references to addresses using the *axt [addr]*
+> ***rizin tip***: We can list cross-references to addresses using the *axt @ [addr]*
 > command (similarly, we can use *axf* to list references from the address).
 > The *@@* is an iterator, it just runs the command once for every arguments
 > listed.
 >
-> The argument list in this case comes from the command *f~[0]*. It lists the
-> strings from the executable with *f*, and uses the internal grep command *~*
+> The argument list in this case comes from the command *fl~[0]*. It lists the
+> strings from the executable with *fl*, and uses the internal grep command *~*
 > to select only the first column (*[0]*) that contains the strings' addresses.

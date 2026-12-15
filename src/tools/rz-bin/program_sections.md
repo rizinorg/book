@@ -6,52 +6,43 @@ For each section the index, offset, size, alignment, type and permissions, are s
 ```
 $ rz-bin -S /usr/bin/ls
 [Sections]
-paddr      size    vaddr      vsize   align perm name               type       flags         
+     paddr    size      vaddr   vsize align perm name               type       flags         
 ---------------------------------------------------------------------------------------------
-0x00000000 0x0     ---------- 0x0     0x0   ----                    NULL       
-0x00000318 0x1c    0x00000318 0x1c    0x0   -r-- .interp            PROGBITS   alloc
-0x00000338 0x50    0x00000338 0x50    0x0   -r-- .note.gnu.property NOTE       alloc
-0x00000388 0x20    0x00000388 0x20    0x0   -r-- .note.ABI-tag      NOTE       alloc
-0x000003a8 0x98    0x000003a8 0x98    0x0   -r-- .gnu.hash          GNU_HASH   alloc
-0x00000440 0xaf8   0x00000440 0xaf8   0x0   -r-- .dynsym            DYNSYM     alloc
-0x00000f38 0x564   0x00000f38 0x564   0x0   -r-- .dynstr            STRTAB     alloc
-0x0000149c 0xea    0x0000149c 0xea    0x0   -r-- .gnu.version       VERSYM     alloc
-0x00001588 0xe0    0x00001588 0xe0    0x0   -r-- .gnu.version_r     VERNEED    alloc
-0x00001668 0x150   0x00001668 0x150   0x0   -r-- .rela.dyn          RELA       alloc
-0x000017b8 0x948   0x000017b8 0x948   0x0   -r-- .rela.plt          RELA       alloc,info
-0x00002100 0x50    0x00002100 0x50    0x0   -r-- .relr.dyn          NUM        alloc
-0x00003000 0x1b    0x00003000 0x1b    0x0   -r-x .init              PROGBITS   alloc,execute
-0x00003020 0x640   0x00003020 0x640   0x0   -r-x .plt               PROGBITS   alloc,execute
-0x00003660 0x40    0x00003660 0x40    0x0   -r-x .plt.got           PROGBITS   alloc,execute
-0x000036a0 0x630   0x000036a0 0x630   0x0   -r-x .plt.sec           PROGBITS   alloc,execute
-0x00003cd0 0x14972 0x00003cd0 0x14972 0x0   -r-x .text              PROGBITS   alloc,execute
-0x00018644 0xd     0x00018644 0xd     0x0   -r-x .fini              PROGBITS   alloc,execute
-0x00019000 0x5453  0x00019000 0x5453  0x0   -r-- .rodata            PROGBITS   alloc
-0x0001e454 0x9b4   0x0001e454 0x9b4   0x0   -r-- .eh_frame_hdr      PROGBITS   alloc
-0x0001ee08 0x3348  0x0001ee08 0x3348  0x0   -r-- .eh_frame          PROGBITS   alloc
-0x00022f50 0x8     0x00023f50 0x8     0x0   -rw- .init_array        INIT_ARRAY write,alloc
-0x00022f58 0x8     0x00023f58 0x8     0x0   -rw- .fini_array        FINI_ARRAY write,alloc
-0x00022f60 0xaf8   0x00023f60 0xaf8   0x0   -rw- .data.rel.ro       PROGBITS   write,alloc
-0x00023a58 0x220   0x00024a58 0x220   0x0   -rw- .dynamic           DYNAMIC    write,alloc
-0x00023c78 0x370   0x00024c78 0x370   0x0   -rw- .got               PROGBITS   write,alloc
-0x00024000 0x280   0x00025000 0x280   0x0   -rw- .data              PROGBITS   write,alloc
-0x00024280 0x0     0x00025280 0x12d8  0x0   -rw- .bss               NOBITS     write,alloc
-0x00024280 0x105   ---------- 0x105   0x0   ---- .shstrtab          STRTAB     
+0x00000000     0x0 ----------     0x0   0x0 ----                    NULL       
+0x00000388    0x24 0x00000388    0x24   0x0 -r-- .note.gnu.build-id NOTE       alloc
+0x000003ac    0x1c 0x000003ac    0x1c   0x0 -r-- .interp            PROGBITS   alloc
+0x000003c8    0x9c 0x000003c8    0x9c   0x0 -r-- .gnu.hash          GNU_HASH   alloc
+0x00000468   0xc60 0x00000468   0xc60   0x0 -r-- .dynsym            DYNSYM     alloc
+0x000010c8   0x636 0x000010c8   0x636   0x0 -r-- .dynstr            STRTAB     alloc
+0x000016fe   0x108 0x000016fe   0x108   0x0 -r-- .gnu.version       VERSYM     alloc
+0x00001808    0xd0 0x00001808    0xd0   0x0 -r-- .gnu.version_r     VERNEED    alloc
+0x000018d8   0xb70 0x000018d8   0xb70   0x0 -r-- .rela.dyn          RELA       alloc
+0x00002448    0x58 0x00002448    0x58   0x0 -r-- .relr.dyn          NUM        alloc
+0x00003000    0x1b 0x00003000    0x1b   0x0 -r-x .init              PROGBITS   alloc,execute
+0x00003040 0x19f33 0x00003040 0x19f33   0x0 -r-x .text              PROGBITS   alloc,execute
+0x0001cf74     0xd 0x0001cf74     0xd   0x0 -r-x .fini              PROGBITS   alloc,execute
+0x0001d000  0x5348 0x0001d000  0x5348   0x0 -r-- .rodata            PROGBITS   alloc
+0x00022348   0xa74 0x00022348   0xa74   0x0 -r-- .eh_frame_hdr      PROGBITS   alloc
+0x00022dc0  0x2fa0 0x00022dc0  0x2fa0   0x0 -r-- .eh_frame          PROGBITS   alloc
+0x00025d60    0x4e 0x00025d60    0x4e   0x0 -r-- .sframe            0x6ffffff4 alloc
+0x00025dd0    0x50 0x00025dd0    0x50   0x0 -r-- .note.gnu.property NOTE       alloc
+0x00025e20    0x20 0x00025e20    0x20   0x0 -r-- .note.ABI-tag      NOTE       alloc
+0x00026d10     0x8 0x00026d10     0x8   0x0 -rw- .init_array        INIT_ARRAY write,alloc
+0x00026d18     0x8 0x00026d18     0x8   0x0 -rw- .fini_array        FINI_ARRAY write,alloc
+0x00026d20   0xd38 0x00026d20   0xd38   0x0 -rw- .data.rel.ro       PROGBITS   write,alloc
+0x00027a58   0x1f0 0x00027a58   0x1f0   0x0 -rw- .dynamic           DYNAMIC    write,alloc
+0x00027c48   0x3b8 0x00027c48   0x3b8   0x0 -rw- .got               PROGBITS   write,alloc
+0x00028000   0x260 0x00028000   0x260   0x0 -rw- .data              PROGBITS   write,alloc
+0x00028260     0x0 0x00028260  0x1318   0x0 -rw- .bss               NOBITS     write,alloc
+0x00028260    0x1b ----------    0x1b   0x0 ---- .comment           PROGBITS   merge,strings
+0x0002827c    0x10 ----------    0x10   0x0 ---- .gnu_debuglink     PROGBITS   
+0x0002828c   0x121 ----------   0x121   0x0 ---- .shstrtab          STRTAB     
 ```
 
-With the `-Sr` option, rz-bin will flag the start/end of every section, and will pass the rest of information as a comment.
+With the `-Sj` option the sections are printed as JSON, which is easier to process from a script.
 
 ```
-$ rz-bin -Sr /usr/bin/ls | head
-fs sections
-"f section. 1 0x00000000"
-"f section..interp 1 0x000002a8"
-"f section..note.gnu.build_id 1 0x000002c4"
-"f section..note.ABI_tag 1 0x000002e8"
-"f section..gnu.hash 1 0x00000308"
-"f section..dynsym 1 0x000003b8"
-"f section..dynstr 1 0x00000fb8"
-"f section..gnu.version 1 0x00001574"
-"f section..gnu.version_r 1 0x00001678"
+$ rz-bin -Sj /usr/bin/ls
+{"sections":[{"name":"","size":0,"vsize":0,"perm":"----","type":"NULL","paddr":0,"vaddr":18446744073709551615},{"name":".note.gnu.build-id","size":36,...
 ```
 

@@ -5,20 +5,20 @@ You can temporarily change the block size by specifying a numeric argument to th
 
 ```
 [0x00000000]> b?
-Usage: b[j*-+fm]   # Display or change the block size
-| b[j*] [<num>] # Set/Get current block size
-| b- <num>      # Decrease current block size
-| b+ <num>      # Increase current block size
-| bf <flag>     # Set block size to flag size
-| bm [<num>]    # Set/Get max block size
+Usage: b[j-+fm]   # Display or change the block size
+| b[j] [<num>] # Set/Get current block size
+| b- <num>     # Decrease current block size
+| b+ <num>     # Increase current block size
+| bf <flag>    # Set block size to flag size
+| bm [<num>]   # Set/Get max block size
 ```
 
 The `b` command is used to change the block size:
 
 ```
 [0x00000000]> b 0x100   # block size = 0x100
-[0x00000000]> b+16      #  ... = 0x110
-[0x00000000]> b-32      #  ... = 0xf0
+[0x00000000]> b+ 16     #  ... = 0x110
+[0x00000000]> b- 32     #  ... = 0xf0
 ```
 
 The `bf` command is used to change the block size to value specified by a flag. For example, in symbols, the block size
@@ -41,13 +41,18 @@ current seek. Read more about [Usable variables](../refcard/intro.md#usable-vari
 
 ```
 [0x00000000]> s sym.main + 0x04
-[0x00001ec9]> pD @ $FB !$FS  # disassemble current function
-╭ 211: int main (int argc, char **argv, char **envp);
-│           0x00001ec5      55                 push rbp
-│           0x00001ec6      4889e5             mov rbp, rsp
-│           0x00001ec9      4881ecc0000000     sub rsp, 0xc0
+[0x0000118d]> pD @ $FB @!$FS  # disassemble current function
+            ; DATA XREF from entry0 @ 0x10a8
+/ main();
+|           ; var unknown_t var_48h @ stack - 0x48
+|           ; var unknown_t var_3ch @ stack - 0x3c
 ...
-╰           0x00001f97      c3                 ret
+|           0x00001189      push  rbp
+|           0x0000118a      mov   rbp, rsp
+|           0x0000118d      sub   rsp, 0x40
+...
+|           0x00001233      leave
+\           0x00001234      ret
 ```
 
-Note: don't put space after `!` size designator. See also [Rizin Command-line](../first_steps/commandline_rizin.md).
+Note: the size of a temporary block is given with `@!<size>` (the old `addr !size` designator no longer exists). See also [Rizin Command-line](../first_steps/commandline_rizin.md).

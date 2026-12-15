@@ -24,7 +24,7 @@ And finally, the last 2 commands are undoing, and redoing the last seek operatio
 Instead of using just numbers, we can use complex expressions, or basic arithmetic operations to represent the address
 to seek.
 
-To do this, check the ?$? Help message which describes the internal variables that can be used in the expressions. For
+To do this, check the `%$?` Help message which describes the internal variables that can be used in the expressions. For
 example, this is the same as doing `sd +4` .
 
 ```
@@ -49,8 +49,7 @@ Usage: s[?]   # Seek commands
 | sd <delta>          # Seek to a delta relative to current offset
 | s-- [<n>]           # Seek blocksize bytes backward (/=n)
 | s++ [<n>]           # Seek blocksize bytes forward (/=n)
-| sh[j*ru-]           # Seek history commands
-| s/[?]               # Seek to the first hit of a search
+| sh[jru-]            # Seek history commands
 | sa <align> [<addr>] # Seek to current offset (or <addr>) aligned to <align>
 | sb                  # Seek aligned to bb start
 | sf [<fcn>]          # Seek to next function / Seek to specific function
@@ -67,12 +66,23 @@ Usage: s[?]   # Seek commands
 > s 10+0x80   ; seek at 0x80+10
 ```
 
-If you want to inspect the result of a math expression, you can evaluate it using the `?` command. Simply pass the
-expression as an argument. The result can be displayed in hexadecimal, decimal, octal or binary formats.
+If you want to inspect the result of a math expression, you can evaluate it using the `%` command. Simply pass the
+expression as an argument. The result is displayed in several formats (decimal, hexadecimal, octal, binary, ...).
 
 ```
 > % 0x100+200
-0x1C8 ; 456d ; 710o ; 1100 1000
+int32   456
+uint32  456
+hex     0x1c8
+octal   0710
+unit    456
+segment 0000:01c8
+string  "\xc8\x01"
+fvalue  456.0
+float   456.000000f
+double  456.000000
+binary  0b0000000111001000
+trits   0t121220
 ```
 
 There are also subcommands of `%` that display the output in one specific format (base 10, base 16 ,...). See `%v` for
@@ -130,7 +140,7 @@ $ rizin hello_world
 Now we have the command prompt:
 
 ```
-[0x00001100]>
+[0x00001090]>
 ```
 
 And it is time to go deeper.
@@ -140,10 +150,10 @@ And it is time to go deeper.
 All seeking commands that take an address as a command parameter can use any numeral base
 such as hex, octal, binary or decimal.
 
-Seek to an address 0x0. An alternative command is simply `0x0`
+Seek to an address 0x0.
 
 ```
-[0x00001100]> s 0x0
+[0x00001090]> s 0x0
 [0x00000000]>
 ```
 
@@ -156,7 +166,7 @@ Print current address:
 
 There is an alternate way to print current position: `%v $$`.
 
-Seek N positions forward, space is optional:
+Seek N positions forward (the space after the command is required):
 
 ```
 [0x00000000]> sd 128
@@ -168,20 +178,16 @@ Undo last two seeks to return to the initial address:
 ```
 [0x00000080]> shu
 [0x00000000]> shu
-[0x00001100]>
+[0x00001090]>
 ```
 
-We are back at `0x00001100`.
+We are back at `0x00001090`.
 
 There's also a command to show the seek history:
 
 ```
-[0x00001100]> sh
-0x1100 entry0 # current seek
+[0x00001090]> sh
+0x1090 entry0 # current seek
 0x0 segment.LOAD0 # redo
 0x80 segment.PHDR+64 # redo
-[0x00400410]> sh*
-# Current seek @ 0x1100
-f redo_0 @ 0x0
-f redo_1 @ 0x80
 ```

@@ -7,10 +7,9 @@ It is used also as a guide for basic function prototype and type propagation.
 [0x00000000]> afc?
 Usage: afc[lor]   # Calling convention
 | afc [<convention>] # Set/Get calling convention for current function
-| afcl[j*kl]         # List all available calling conventions
+| afcl[jkl]          # List all available calling conventions
 | afco <db_path>     # Open Calling Convention sdb profile from given path
 | afcr[j]            # Show register usage for the current function
-[0x00000000]>
 ```
 
 To list all available calling conventions for current architecture using `afcl` command
@@ -19,6 +18,8 @@ To list all available calling conventions for current architecture using `afcl` 
 [0x00000000]> afcl
 amd64
 amd64syscall
+golang
+golang_abi0
 ms
 reg
 swift
@@ -27,18 +28,18 @@ swift
 The default calling convention for a particular architecture/binary is defined with
 `analysis.cc` for user-mode calls and `analysis.syscc` for syscalls.
 
-All this information is loaded via sdb under `/librz/analysis/d/cc-[arch]-[bits].sdb`
+All this information is loaded via sdb from `cc-[arch]-[bits].sdb` (see `librz/arch/types/` in the Rizin sources)
 
 ```
 default.cc=amd64
 
 ms=cc
-cc.ms.name=ms
-cc.ms.arg1=rcx
-cc.ms.arg2=rdx
-cc.ms.arg3=r8
+cc.ms.arg0=rcx
+cc.ms.arg1=rdx
+cc.ms.arg2=r8
 cc.ms.arg3=r9
 cc.ms.argn=stack
+cc.ms.maxargs=4
 cc.ms.ret=rax
 ```
 

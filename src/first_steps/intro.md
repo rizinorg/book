@@ -56,8 +56,8 @@ For instance, the subsequent command displays all the print commands (`p`) and s
 
 ```bash
 [0x00000000]> ?* p~base64
-| p6e      # Base64 encoding
-| p6d      # Base64 decoding
+| p6e                  # Base64 encoding
+| p6d                  # Base64 decoding
 ```
 
 Is possible to achieve the same outcome by listing all available commands using the `?*` command and then filtering the lines containing a specific keyword using `~`, as previously explained.
@@ -66,24 +66,27 @@ The following example lists all the commands and shows only those containing the
 
 ```bash
 ?*~summarize
-| pds [<n_bytes>]  # Summarize N bytes
-| pdsf             # Summarize the current function
-| pdsb             # Summarize current block
+| pds [<n_bytes>]      # Summarize N bytes
+| pdsj [<n_bytes>]     # Summarize N bytes (JSON mode)
+| pdsf                 # Summarize the current function
+| pdsfj                # Summarize the current function (JSON mode)
+| pdsb                 # Summarize current block
+| pdsbj                # Summarize current block (JSON mode)
 ```
 
-Similarly, you can perform the same action for listing all environment variables and selectively displaying lines that may contain the specified keyword. Use `el*` and apply the `~` filter as previously described.
+Similarly, you can perform the same action for listing all environment variables and selectively displaying lines that may contain the specified keyword. Use `elq` and apply the `~` filter as previously described.
 
 For example, the following command filters by the lines containing the keyword `color` within the environment variables and values.
 
 ```bash
-[0x00000000]> el*~color
-e log.colors=false
-e scr.color=3
-e scr.color.args=true
-e scr.color.bytes=true
-e scr.color.grep=false
-e scr.color.ops=true
-e scr.color.pipe=false
+[0x00000000]> elq~color
+log.colors=false
+scr.color=1
+scr.color.args=true
+scr.color.bytes=true
+scr.color.grep=false
+scr.color.ops=true
+scr.color.pipe=false
 ```
 
 If you are searching for descriptions of Rizin environment variables and want to display only those lines containing the keyword `color`, you can use the following command:
@@ -101,7 +104,6 @@ If you are searching for descriptions of Rizin environment variables and want to
        scr.color.ops: Colorize numbers and registers in opcodes
       scr.color.pipe: Enable colors when using pipes
      scr.prompt.mode: Set prompt color based on vi mode
-         scr.rainbow: Shows rainbow colors depending of address
          scr.randpal: Random color palete or just get the next one from 'eco'
      scr.visual.mode: Visual mode (0: hexdump, 1: disassembly, 2: debug, 3: color blocks, 4: strings)
 ```

@@ -102,7 +102,7 @@ For this you need to do this:
    print(rzlang.plugin("analysis", mycpu_analysis))
    ```
 
-You can combine everything in one file and load it using `-i` option:
+You can combine everything in one file and load it using the `-I` option (it runs the script before the file is opened):
 
 ```
 rizin -I mycpu.py some_file.bin

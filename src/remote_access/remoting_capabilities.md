@@ -26,17 +26,21 @@ You can learn rizin remote capabilities by displaying the list of supported IO p
 
 A little example should make this clearer. A typical remote session might look like this:
 
-At the remote host1:
+At the remote host1 start the HTTP server (`Rh`, listening on `http.bind`:`http.port`, which are `localhost` and `9090`
+by default):
 
 ```
-$ rizin rap://:1234
+$ rizin -e http.bind=0.0.0.0 -e http.port=1234 -c Rh /bin/ls
 ```
 
 At the remote host2:
 
 ```
-$ rizin rap://:1234
+$ rizin -e http.bind=0.0.0.0 -e http.port=1234 -c Rh /bin/ls
 ```
+
+> The HTTP server runs every command it receives and has no authentication unless `http.auth` is enabled.
+> Do not expose it to networks you do not trust.
 
 At localhost:
 
@@ -44,58 +48,67 @@ At localhost:
 $ rizin =
 ```
 
-Add hosts
+Add hosts (`R+` accepts the `http://`, `tcp://`, `udp://` and `unix://` protocols, `http://` is the default):
 
 ```
-[0x004048c5]> R+ rap://<host1>:1234//bin/ls
-Connected to: <host1> at port 1234
-waiting... ok
-
-[0x004048c5]> R
-0 - rap://<host1>:1234//bin/ls
-```
-
-You can open remote files in debug mode (or using any IO plugin) specifying URI when adding hosts:
-
-```
-[0x004048c5]> R+ R+ rap://<host2>:1234/dbg:///bin/ls
-Connected to: <host2> at port 1234
-waiting... ok
-0 - rap://<host1>:1234//bin/ls
-1 - rap://<host2>:1234/dbg:///bin/ls
+[0x00000000]> R+ http://<host1>:1234/cmd/
+[0x00000000]> R+ http://<host2>:1234/cmd/
+[0x00000000]> R
+0 fd:<fd> http://<host1>:1234/cmd/
+1 fd:<fd> http://<host2>:1234/cmd/
 ```
 
 To execute commands on host1:
 
 ```
-[0x004048c5]> R 0 px
-[0x004048c5]> R s 0x666
+[0x00000000]> R 0 px
+[0x00000000]> R s 0x666
 ```
 
 To open a session with host2:
 
 ```
-[0x004048c5]> R= 1
-fd:6> pi 1
+[0x00000000]> R= 1
+[http://:/]> pi 1
 ...
-fd:6> q
+[http://:/]> q
 ```
 
 To remove hosts (and close connections):
 
 ```
-[0x004048c5]> R-
+[0x00000000]> R-
 ```
+
+The same can be done from the command line: `rizin -C <host>:<port>` is an alias for `-cR+http://<host>:<port>/cmd/`
+and runs every command on the remote host (`R!= 0`), while `rizin -=` enables the remote command mode (`R!=`) from the start.
+
+A simpler server is the TCP command server (`Rt <port>`): it waits for a connection, reads one command
+terminated by a newline, sends the output back and closes the connection. `Rt` also works as a client:
+
+```
+$ rizin -c 'Rt 1234' /bin/ls
+```
+
+```
+[0x00000000]> Rt <host>:1234 "px 16"
+```
+
+::: {.callout-warning}
+`tcp.islocal` defaults to `false`, so `Rt <port>` binds every network interface (`INADDR_ANY`) and runs
+whatever command a client sends, without any authentication. Use `e tcp.islocal=true` before `Rt` to bind
+only the loopback interface.
+:::
 
 You can also redirect rizin output to a TCP or UDP server (such as `nc -l`). First, Add the server with `R+ tcp://` or
 `R+ udp://`, then you can redirect the output of a command to be sent to the server:
 
 ```
-[0x004048c5]> R+ tcp://<host>:<port>/
-Connected to: <host> at port <port>
-5 - tcp://<host>:<port>/
-[0x004048c5]> R<5 cmd...
+[0x00000000]> R+ tcp://<host>:<port>/
+[0x00000000]> R
+0 fd:5 tcp://<host>:<port>/
+[0x00000000]> R<5 cmd...
 ```
 
-The `R<` command will send the output from the execution of `cmd` to the remote connection number N
+The `R<` command will send the output from the execution of `cmd` to the remote connection whose `fd` is N
 (or the last one used if no id specified).

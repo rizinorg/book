@@ -14,12 +14,19 @@ Let's check for strings with rz-bin.
 ```
 $ rz-bin -z ./crackme0x01
 [Strings]
-nth paddr      vaddr      len size section type  string                    
----------------------------------------------------------------------------
-0   0x00000528 0x08048528 24  25   .rodata ascii IOLI Crackme Level 0x01\n
-1   0x00000541 0x08048541 10  11   .rodata ascii Password: 
-2   0x0000054f 0x0804854f 18  19   .rodata ascii Invalid Password!\n
-3   0x00000562 0x08048562 15  16   .rodata ascii Password OK :)\n
+     paddr      vaddr len size section type  string                    
+-----------------------------------------------------------------------
+0x00000235 0x08048235  14   15 .dynstr ascii __gmon_start__
+0x00000244 0x08048244   9   10 .dynstr ascii libc.so.6
+0x0000024e 0x0804824e   6    7 .dynstr ascii printf
+0x00000255 0x08048255   5    6 .dynstr ascii scanf
+0x0000025b 0x0804825b  14   15 .dynstr ascii _IO_stdin_used
+0x0000026a 0x0804826a  17   18 .dynstr ascii __libc_start_main
+0x0000027c 0x0804827c   9   10 .dynstr ascii GLIBC_2.0
+0x00000528 0x08048528  24   25 .rodata ascii IOLI Crackme Level 0x01\n
+0x00000541 0x08048541  10   11 .rodata ascii Password: 
+0x0000054f 0x0804854f  18   19 .rodata ascii Invalid Password!\n
+0x00000562 0x08048562  15   16 .rodata ascii Password OK :)\n
 ```
 
 This isn't going to be as easy as 0x00. Let's try disassembly with rizin.
@@ -36,29 +43,29 @@ $ rizin ./crackme0x01
 |           0x080483e5      mov   ebp, esp
 |           0x080483e7      sub   esp, 0x18
 |           0x080483ea      and   esp, 0xfffffff0
-|           0x080483ed      mov   eax, 0
-|           0x080483f2      add   eax, 0xf                             ; 15
-|           0x080483f5      add   eax, 0xf                             ; 15
-|           0x080483f8      shr   eax, 4
-|           0x080483fb      shl   eax, 4
+|           0x080483ed      mov   eax, 0x00
+|           0x080483f2      add   eax, 0x0f                            ; 0xf ; 15
+|           0x080483f5      add   eax, 0x0f                            ; 0xf ; 15
+|           0x080483f8      shr   eax, 0x04
+|           0x080483fb      shl   eax, 0x04
 |           0x080483fe      sub   esp, eax
 |           0x08048400      mov   dword [esp], str.IOLI_Crackme_Level_0x01 ; [0x8048528:4]=0x494c4f49 ; "IOLI Crackme Level 0x01\n"
-|           0x08048407      call  sym.imp.printf                       ; sym.imp.printf ; int printf(const char *format)
+|           0x08048407      call  sym.imp.printf                       ; int printf(const char *format)
 |           0x0804840c      mov   dword [esp], str.Password:           ; [0x8048541:4]=0x73736150 ; "Password: "
-|           0x08048413      call  sym.imp.printf                       ; sym.imp.printf ; int printf(const char *format)
-|           0x08048418      lea   eax, [var_8h]
+|           0x08048413      call  sym.imp.printf                       ; int printf(const char *format)
+|           0x08048418      lea   eax, dword [var_8h]
 |           0x0804841b      mov   dword [var_18h], eax
 |           0x0804841f      mov   dword [esp], 0x804854c               ; [0x804854c:4]=0x49006425
-|           0x08048426      call  sym.imp.scanf                        ; sym.imp.scanf ; int scanf(const char *format)
+|           0x08048426      call  sym.imp.scanf                        ; int scanf(const char *format)
 |           0x0804842b      cmp   dword [var_8h], 0x149a
-|       ,=< 0x08048432      je    0x8048442
+|       ,=< 0x08048432      jz    0x8048442
 |       |   0x08048434      mov   dword [esp], str.Invalid_Password    ; [0x804854f:4]=0x61766e49 ; "Invalid Password!\n"
-|       |   0x0804843b      call  sym.imp.printf                       ; sym.imp.printf ; int printf(const char *format)
+|       |   0x0804843b      call  sym.imp.printf                       ; int printf(const char *format)
 |      ,==< 0x08048440      jmp   0x804844e
 |      |`-> 0x08048442      mov   dword [esp], str.Password_OK_:       ; [0x8048562:4]=0x73736150 ; "Password OK :)\n"
-|      |    0x08048449      call  sym.imp.printf                       ; sym.imp.printf ; int printf(const char *format)
+|      |    0x08048449      call  sym.imp.printf                       ; int printf(const char *format)
 |      |    ; CODE XREF from main @ 0x8048440
-|      `--> 0x0804844e      mov   eax, 0
+|      `--> 0x0804844e      mov   eax, 0x00
 |           0x08048453      leave
 \           0x08048454      ret
 ```
@@ -77,7 +84,7 @@ If you look carefully, you'll see a `cmp` instruction, with a constant, 0x149a. 
 and the 0x in front of it specifies it is in base 16, or hex (hexadecimal).
 
 ```
-│           0x0804842b      cmp   dword [var_8h], 0x149a
+|           0x0804842b      cmp   dword [var_8h], 0x149a
 ```
 
 You can use rizin's `%` command to display 0x149a in another numeric base.

@@ -10,7 +10,7 @@ $ rz-asm -L
 Or from inside Rizin:
 
 ```
-> e asm.arch=??
+> e asm.arch=?
 ```
 
 This was many years before capstone appeared. So Rizin was using udis86 and olly disassemblers,
@@ -33,13 +33,15 @@ You can also pass negative numbers as the numeric argument, if you want to disas
 the current offset:
 
 ```
-[0x00005bc0]> pd -2
-            0x00005bb8      ret
-            0x00005bb9      nop dword [rax]
-[0x00005bc0]> pd 2
-            ;-- entry.fini0:
-            0x00005bc0      endbr64
-            0x00005bc4      cmp byte [0x000232c8], 0
+[0x00001090]> pd -2
+        :   0x00001086      push  0x05
+        `=< 0x0000108b      jmp   section..plt
+[0x00001090]> pd 2
+            ;-- entry0:
+            ;-- section..text:
+            ;-- _start:
+            0x00001090      endbr64                                    ; [11] -r-x section size 421 named .text
+            0x00001094      xor   ebp, ebp
 ```
 
 The `pD` command works like `pd` but accepts the number of input bytes as its argument, instead of the number of opcodes.
@@ -51,26 +53,24 @@ The "pseudo" syntax may be somewhat easier for a human to understand than the de
 But it can become annoying if you read lots of code. To play with it:
 
 ```
-[0x00405e1c]> e asm.pseudo=true
-[0x00405e1c]> pd 3
-		  ; JMP XREF from 0x00405dfa (fcn.00404531)
-		  0x00405e1c    488b9424a80. rdx = [rsp+0x2a8]
-		  0x00405e24    64483314252. rdx ^= [fs:0x28]
-		  0x00405e2d    4889d8       rax = rbx
+[0x0000118d]> e asm.pseudo=true
+[0x0000118d]> pd 3
+            0x0000118d      rsp -= 0x40
+            0x00001191      dword [rbp-0x34] = edi
+            0x00001194      qword [rbp-0x40] = rsi
 
-[0x00405e1c]> e asm.syntax=intel
-[0x00405e1c]> pd 3
-		  ; JMP XREF from 0x00405dfa (fcn.00404531)
-		  0x00405e1c    488b9424a80. mov rdx, [rsp+0x2a8]
-		  0x00405e24    64483314252. xor rdx, [fs:0x28]
-		  0x00405e2d    4889d8       mov rax, rbx
+[0x0000118d]> e asm.pseudo=false
+[0x0000118d]> e asm.syntax=intel
+[0x0000118d]> pd 3
+            0x0000118d      sub   rsp, 0x40
+            0x00001191      mov   dword [rbp-0x34], edi
+            0x00001194      mov   qword [rbp-0x40], rsi
 
-[0x00405e1c]> e asm.syntax=att
-[0x00405e1c]> pd 3
-		  ; JMP XREF from 0x00405dfa (fcn.00404531)
-		  0x00405e1c    488b9424a80. mov 0x2a8(%rsp), %rdx
-		  0x00405e24    64483314252. xor %fs:0x28, %rdx
-		  0x00405e2d    4889d8       mov %rbx, %rax
+[0x0000118d]> e asm.syntax=att
+[0x0000118d]> pd 3
+            0x0000118d      sub   $0x40, %rsp
+            0x00001191      movl  %edi, -0x34(%rbp)
+            0x00001194      movq  %rsi, -0x40(%rbp)
 ```
 
 And as always, you can print the disassembly in JSON using `pdj` and get more information about the other associated
@@ -82,7 +82,7 @@ Usage: pd[?]   # Print Disassembly
 | pd[jqt] [<n_instrs>]  # Disassemble N instructions (can be negative)
 | pda[jq=]              # Disassemble all possible opcodes (byte per byte)
 | pdb[jJ]               # Disassemble basic block
-| pdC [<n_instrs>]      # Prints the comments found in N instructions
+| pdC[j] [<n_instrs>]   # Prints the comments found in N instructions
 | pde[jqQ] [<n_instrs>] # Disassemble N instructions following execution flow from current PC
 | pdf[js]               # Disassemble a function
 | pdJ[?] [<n_instrs>]   # Disassemble N instructions as json containing the printed text
@@ -91,6 +91,6 @@ Usage: pd[?]   # Print Disassembly
 | pdp[jq] [<limit>]     # Disassemble instructions and follows pointers to read ropchains
 | pdr[j.]               # Disassemble recursively across the function graph
 | pdR[jq]               # Disassemble recursively the block size bytes without analyzing functions
-| pds[fb]               # Summarize N bytes or current block or a function (strings, calls, jumps, refs)
+| pds[jfb]              # Summarize N bytes or current block or a function (strings, calls, jumps, refs)
 | pdg[?]                # Native Ghidra decompiler and Sleigh Disassembler plugin
 ```

@@ -10,8 +10,8 @@ that:
 
 > ***rizin tip:*** You can go to any offset, flag, expression, etc. in the
 > executable using the *s* command (seek). You can use references, like *$$*
-> (current offset), you can undo (*s-*) or redo (*s+*) seeks, search strings
-> (*s/ [string]*) or hex values (*s/x 4142*), and a lot of other useful stuff.
+> (current offset), you can undo (*shu*) or redo (*shr*) seeks, and a lot of
+> other useful stuff.
 > Make sure to check out *s?*!
 
 Now that we are at the beginning of the main function, we could use *p* to show
@@ -43,7 +43,7 @@ look at a function:
 > select the true or the false branches using the *t* and the *f* keys.
 >
 > It is possible to bring up the prompt in visual mode using the *:* key, and
-> you can use *o* to seek.
+> you can use *g* to seek.
 
 Let's read main node-by-node! The first block looks like this:
 
@@ -85,13 +85,13 @@ data - so lets name it accordingly (remember, you can open the rizin shell from
 visual mode using the *:* key!):
 
 ```
-:> afvn local_10_6 input_size
+:> afvn input_size local_10_6
 ```
 
 > ***rizin tip***: The *af* command family is used to analyze functions. This
 > includes manipulating arguments and local variables too, which is accessible
-> via the *afv* commands. You can list function arguments (*afa*),  local
-> variables (*afv*), or you can even rename them (*afan*, *afvn*). Of course
+> via the *afv* commands. You can list function arguments and local
+> variables (*afvl*), or you can even rename them (*afvn*). Of course
 > there are lots of other features too - as usual: use the "?", Luke!
 
 After this an *input_size* bytes long memory chunk is allocated, and filled with
@@ -99,7 +99,7 @@ data from the standard input. The address of this memory chunk is stored in
 *local_10* - time to use *afvn* again:
 
 ```
-:> afvn local_10 input_data
+:> afvn input_data local_10
 ```
 
 We've almost finished with this block, there are only two things remained.
@@ -108,7 +108,7 @@ A quick glance at XREFS to this address reveals that this memory is indeed used
 somewhere in the application:
 
 ```
-:> axt 0x00602120
+:> axt @ 0x00602120
 d 0x400cfe mov edi, 0x602120
 d 0x400d22 mov edi, 0x602120
 d 0x400dde mov edi, 0x602120
@@ -118,13 +118,13 @@ d 0x400a51 mov qword [rbp - 8], 0x602120
 Since it probably will be important later on, we should label it:
 
 ```
-:> f sym.memory 0x200 0x602120
+:> f sym.memory 0x200 @ 0x602120
 ```
 
 > ***rizin tip***: Flags can be managed using the *f* command family. We've just
 > added the flag sym.memory to a 0x200 bytes long memory area at 0x602120. It is
-> also possible to remove (*f-name*), rename (*fr [old] [new]*), add comment
-> (*fC [name] [cmt]*) or even color (*fc [name] [color]*) flags.
+> also possible to remove (*f- name*), rename (*fr [old] [new]*), add comment
+> (*fC <name> [cmt]*) or even color (*fc [name] [color]*) flags.
 
 While we are here, we should also declare that memory chunk as data, so it will
 show up as a hexdump in disassembly view:
@@ -134,7 +134,7 @@ show up as a hexdump in disassembly view:
 ```
 
 > ***rizin tip***: The command family *C* is used to manage metadata. You can set
-> (*CC*) or edit (*CC*) comments, declare memory areas as data (*Cd*), strings
+> (*CC*) or edit (*CCe*) comments, declare memory areas as data (*Cd*), strings
 > (*Cs*), etc. These commands can also be issued via a menu in visual mode
 > invoked by pressing *d*.
 
@@ -151,9 +151,9 @@ really necessary in a small project like this, but it's a good practice to name
 stuff according to their purpose (just like when you are writing programs).
 
 ```
-:> af vmloop 0x400a45
-:> afvn input_size bytecode_length
-:> afvn input_data bytecode
+:> af vmloop @ 0x400a45
+:> afvn bytecode_length input_size
+:> afvn bytecode input_data
 ```
 
 > ***rizin tip***: The *af* command is used to analyze a function with a given name
@@ -204,7 +204,7 @@ It's pretty obvious that *local_10_4* is the loop counter, so lets name it
 accordingly:
 
 ```
-:> afvn local_10_4 i
+:> afvn i local_10_4
 ```
 
 Next block is the actual loop body:
@@ -227,7 +227,7 @@ means that we have to use every available instructions. Whether we executed an
 instruction or not is stored at 0x6020e0 - so lets flag that memory area:
 
 ```
-:> f sym.instr_dirty 4*9 0x6020e0
+:> f sym.instr_dirty 4*9 @ 0x6020e0
 ```
 
 Assuming we don't break out and the loop completes, we are moving on to some
@@ -242,7 +242,7 @@ pointer, which makes implementing PIE easier. Anyway, rizin is nice enough to
 display the actual address (0x602104). Got the address, flag it!
 
 ```
-:> f sym.good_if_ne_zero 4 0x602104
+:> f sym.good_if_ne_zero 4 @ 0x602104
 ```
 
 Keep in mind though, that if RIP-relative addressing is used, flags won't appear
@@ -264,7 +264,7 @@ if it's lesser, or equal to 9, we finally reach our destination, and get the fla
 As usual, we should flag 0x6020f0:
 
 ```
-:> f sym.good_if_le_9 4 0x6020f0
+:> f sym.good_if_le_9 4 @ 0x6020f0
 ```
 
 Well, it seems that we have fully reversed the main function. To summarize it:

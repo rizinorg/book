@@ -2,9 +2,9 @@
 
 The rz-pipe module permits interacting with Rizin instances in different methods:
 
-* spawn pipes (rizin -0)
-* http queries (cloud friendly)
-* tcp socket (rizin -c)
+* spawn pipes (`rizin -0`)
+* http queries (cloud friendly, the server is started with the `Rh` command)
+* tcp socket (the server is started with the `Rt <port>` command)
 
 | Language | pipe | spawn | async | http | tcp | rap | json |
 |----------|------|-------|-------|------|-----|-----|------|
@@ -38,19 +38,19 @@ import qualified Data.ByteString.Lazy as L
 
 showMainFunction ctx = do
   cmd ctx "s main"
-  L.putStr =<< cmd ctx "pD `fl $$`"
+  L.putStr =<< cmd ctx "pD $fl"
 
 main = do
   -- Run rizin locally
   open "/bin/ls" >>= showMainFunction
-  -- Connect to rizin via HTTP (e.g. if "rizin -qc=h /bin/ls" is running)
+  -- Connect to rizin via HTTP (e.g. if "rizin -qc Rh /bin/ls" is running)
   open "http://127.0.0.1:9090" >>= showMainFunction
 ```
 
 ### OCaml
 
 ```ocaml
-let result = Rz.with_command ~cmd:"/j chown" "/bin/ls"
+let result = Rz.with_command ~cmd:"/zj Usage l ascii" "/bin/ls"
 Printf.printf "Rizin output is: %s" result
 ```
 
@@ -64,7 +64,7 @@ use rzpipe::RzPipe;
 fn main() {
   let path = Some("/bin/ls".to_owned());
   let mut rzp = open_pipe!(path).unwrap();
-  println!("{}", rzp.cmd("?e Hello World").unwrap());
+  println!("{}", rzp.cmd("echo Hello World").unwrap());
   if let Ok(json) = rzp.cmdj("ij") {
     println!("{}", serde_json::to_string_pretty(&json).unwrap());
     println!("ARCH {}", json["bin"]["arch"]);
@@ -84,6 +84,6 @@ rescue Exception => e
   rzp = RzPipe.new '/bin/ls'
 end
   puts rzp.cmd 'a'
-  puts rzp.cmd 'pd 10 main'
+  puts rzp.cmd 'pd 10 @ main'
   rzp.quit
 ```

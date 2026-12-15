@@ -6,10 +6,10 @@ Move within the Disassembly using arrow keys or `hjkl`. Use `g` to seek directly
 when requested by the prompt: `[offset]>`.
 Follow a jump or a call using the `number` of your keyboard `[0-9]` and the number on the right in disassembly
 to follow a call or a jump. In this example typing `1` on the keyboard would follow the call to
-`sym.imp.__libc_start_main` and therefore, seek at the offset of this symbol.
+`sym.imp.strlen` and therefore, seek at the offset of this symbol.
 
 ```
-0x00404894      e857dcffff     call sym.imp.__libc_start_main ;[1]
+0x000011b5      call  sym.imp.strlen                       ;[1]
 ```
 
 Seek back to the previous location using `u`, `U` will allow you to redo the seek.
@@ -21,14 +21,14 @@ as well as more advanced one using `pf` template:
 
 ```
 d → ...
-0x004048f7      48c1e83f       shr rax, 0x3f
+0x00001189      push  rbp
 d → b
-0x004048f7 .byte 0x48
+0x00001189      .byte 0x55
 d → B
-0x004048f7 .word 0xc148
+0x00001189      .word 0x4855
 d → d
-0x004048f7 hex length=165 delta=0
-0x004048f7  48c1 e83f 4801 c648 d1fe 7415 b800 0000
+0x00001189 hex length=450 delta=0
+0x00001189  5548 89e5 4883 ec40 897d cc48 8975 c048  UH..H..@.}.H.u.H
 ...
 ```
 
@@ -39,11 +39,13 @@ this is the equivalent to `ahi`:
 
 ```
 d → i → ...
-0x004048f7      48c1e83f       shr rax, 0x3f
+0x0000118d      sub   rsp, 0x40
 d → i →  10
-0x004048f7      48c1e83f       shr rax, 63
+0x0000118d      sub   rsp, 64
 d → i →  2
-0x004048f7      48c1e83f       shr rax, '?'
+0x0000118d      sub   rsp, 1000000b
+d → i →  s
+0x0000118d      sub   rsp, '@'
 ```
 
 ### Usage of the Cursor for Inserting/Patching...
@@ -80,12 +82,12 @@ When rizin has discovered a XREF during the analysis, it will show you the infor
 `XREF` tag:
 
 ```
-; DATA XREF from 0x00402e0e (unk)
-str.David_MacKenzie:
+; DATA XREF from main @ 0x1198
+;-- str.Hello:
 ```
 
-To see where this string is called, press `x`, if you want to jump to the location where the data is used then press
-the corresponding number [0-9] on your keyboard. (This functionality is similar to `axt`)
+To see where this string is used, press `x`, which opens a browser with the references (use `TAB`/`jk` to move and
+`q` to leave it). (This functionality is similar to `axt`)
 
 `X` corresponds to the reverse operation aka `axf`.
 
@@ -112,7 +114,8 @@ Quickly type commands using `:`.
 
 ### The "UserFriendly HUD"
 
-The "UserFriendly HUD" can be accessed using the `??` key-combination. This HUD acts as an interactive Cheat Sheet
+The "UserFriendly HUD" can be accessed by pressing `?` (visual help menu), `?` again (full list of key bindings), `?`
+to leave the full list and then `q`. This HUD acts as an interactive Cheat Sheet
 that one can use to more easily find and execute commands. This HUD is particularly useful for newcomers.
 For experienced users, the other HUDS which are more activity-specific may be more useful.
 
@@ -147,27 +150,29 @@ Following are some example of eval variable related to disassembly.
 
 ## Examples
 
+The examples below show the opcode bytes, which are hidden by default (`e asm.bytes=true`).
+
 #### asm.arch: Change Architecture && asm.bits: Word size in bits at assembler
 
 You can view the list of all arch using `e asm.arch=?`
 
 ```
 e asm.arch=dalvik
-0x00404870      31ed4989       cmp-long v237, v73, v137
-0x00404874      d15e4889       rsub-int v14, v5, 0x8948
-0x00404878      e24883e4       ushr-int/lit8 v72, v131, 0xe4
-0x0040487c      f0505449c7c0   +invoke-object-init-range {}, method+18772 ;[0]
-0x00404882      90244100       add-int v36, v65, v0
+0x00001094      31ed4989       cmp-long v237, v73, v137
+0x00001098      d15e4889       rsub-int v14, v5, 0x8948
+0x0000109c      e24883e4       ushr-int/lit8 v72, v131, 0xe4
+0x000010a0      f050544531c0   +invoke-object-init-range {v1, v3, v0, v12, v0}, method+17748
+0x000010a6      31c9488d       cmp-long v201, v72, v141
 ```
 
 ```
 e asm.bits=16
-0000:4870      31ed           xor bp, bp
-0000:4872      49             dec cx
-0000:4873      89d1           mov cx, dx
-0000:4875      5e             pop si
-0000:4876      48             dec ax
-0000:4877      89e2           mov dx, sp
+0000:1094      31ed           xor   bp, bp
+0000:1096      49             dec   cx
+0000:1097      89d1           mov   cx, dx
+0000:1099      5e             pop   si
+0000:109a      48             dec   ax
+0000:109b      89e2           mov   dx, sp
 ```
 
 This latest operation can also be done using `&` in Visual mode.
@@ -176,22 +181,22 @@ This latest operation can also be done using `&` in Visual mode.
 
 ```
 e asm.pseudo=true
-0x00404870      31ed           ebp = 0
-0x00404872      4989d1         r9 = rdx
-0x00404875      5e             pop rsi
-0x00404876      4889e2         rdx = rsp
-0x00404879      4883e4f0       rsp &= 0xfffffffffffffff0
+0x00001094      31ed           ebp = 0
+0x00001096      4989d1         r9 = rdx
+0x00001099      5e             pop rsi
+0x0000109a      4889e2         rdx = rsp
+0x0000109d      4883e4f0       rsp &= 0xfffffffffffffff0
 ```
 
 #### asm.syntax: Select assembly syntax (intel, att, masm...)
 
 ```
 e asm.syntax=att
-0x00404870      31ed           xor %ebp, %ebp
-0x00404872      4989d1         mov %rdx, %r9
-0x00404875      5e             pop %rsi
-0x00404876      4889e2         mov %rsp, %rdx
-0x00404879      4883e4f0       and $0xfffffffffffffff0, %rsp
+0x00001094      31ed           xor   %ebp, %ebp
+0x00001096      4989d1         mov   %rdx, %r9
+0x00001099      5e             pop   %rsi
+0x0000109a      4889e2         mov   %rsp, %rdx
+0x0000109d      4883e4f0       and   $-0x10, %rsp
 ```
 
 #### asm.describe: Show opcode description

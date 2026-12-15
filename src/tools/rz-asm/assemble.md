@@ -18,7 +18,7 @@ Apart from the specifying the input as an argument, you can also pipe it to rz-a
 
 ```
 $ echo 'push eax;nop;nop' | rz-asm -f -
-5090
+509090
 ```
 
 As you have seen, rz-asm can assemble one or many instructions. In line by separating them with a semicolon `;`,
@@ -29,8 +29,9 @@ The `pa` and `pad` are a subcommands of print, what means they will only print a
 In case you want to actually write the instruction it is required to use `wa` or `wx` commands with
 the assembly string or bytes appended.
 
-The assembler understands the following input languages and their flavors: `x86` (Intel and AT&T variants),
-`olly` (OllyDBG syntax), `powerpc` (PowerPC), `arm` and `java`. For Intel syntax, rz-asm tries to mimic NASM or GAS.
+The assembler understands the input languages of the plugins that have an `a` in the first column of the `rz-asm -L`
+output, for example `x86` (Intel and AT&T variants), `arm`, `mips`, `java` or `wasm`. For Intel syntax,
+rz-asm tries to mimic NASM or GAS.
 
 There are several examples in the rz-asm source code directory. Consult them to understand how you can assemble
 a raw binary file from a rz-asm description.
@@ -72,20 +73,18 @@ Now we can assemble it in place:
 ```
 [0x00000000]> e asm.bits=32
 [0x00000000]> wx `!rz-asm -f a.rzasm`
-[0x00000000]> pd 20
-	   0x00000000    6800800408   push 0x8048000 ;  0x08048000
-	   0x00000005    60           pushad
-	   0x00000006    b814000000   mov eax, 0x14 ;  0x00000014
-	   0x0000000b    cd80         int 0x80
-		  syscall[0x80][0]=?
-	   0x0000000d    89c3         mov ebx, eax
-	   0x0000000f    b913000000   mov ecx, 0x13 ;  0x00000013
-	   0x00000014    b825000000   mov eax, 0x25 ;  0x00000025
-	   0x00000019    cd80         int 0x80
-		  syscall[0x80][0]=?
-	   0x0000001b    61           popad
-	   0x0000001c    c3           ret
-	   0x0000001d    c3           ret
+[0x00000000]> pd 11
+            0x00000000      push  0x8048000
+            0x00000005      pushad
+            0x00000006      mov   eax, 0x14                            ; 20
+            0x0000000b      int   0x80
+            0x0000000d      mov   ebx, eax
+            0x0000000f      mov   ecx, 0x13                            ; 19
+            0x00000014      mov   eax, 0x25                            ; '%' ; 37
+            0x00000019      int   0x80
+            0x0000001b      popad
+            0x0000001c      ret
+            0x0000001d      ret
 ```
 
 ### Visual mode

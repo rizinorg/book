@@ -9,13 +9,15 @@ Currently, the support is very basic, allowing you only to inspect
 parsed tables.
 
 ```
-Usage: av[j*gr?]   # C++ vtables and RTTI
-| av[j*]           # search for vtables in data sections and show results
-| avg[?]           # Global variables
-| avr[j]           # try to parse RTTI at vtable addr (see analysis.cpp.abi)
-| avra[j]          # search for vtables and try to parse RTTI at each of them
-| avrr             # recover class info from all findable RTTI (see ac)
-| avrD <classname> # demangle a class name from RTTI
+Usage: av[jDgrx?]   # C++ vtables and RTTI
+| av[j]                   # search for vtables in data sections and show results
+| avD                     # Mark objects and devirtualize calls to virtual functions for function at the current offset
+| avg<?>                  # Global variables
+| avr[j]                  # try to parse RTTI at vtable addr (see analysis.cpp.abi)
+| avra[j]                 # search for vtables and try to parse RTTI at each of them
+| avrr                    # recover class info from all findable RTTI (see ac)
+| avrD <classname>        # demangle a class name from RTTI
+| avx[jt] <virtual function name> # Show the addresses of calls to the virtual function.
 ```
 
 The main commands here are `av` and `avr`. `av` lists all virtual tables

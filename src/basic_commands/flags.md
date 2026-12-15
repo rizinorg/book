@@ -14,7 +14,7 @@ You can remove a flag by appending the `-` character to command. Most commands a
 an indication to delete something.
 
 ```
-[0x100003ba0]> f-flag_name
+[0x100003ba0]> f- flag_name
 ```
 
 To switch between or create new flagspaces use the `fs` command:
@@ -30,19 +30,13 @@ Usage: fs[l-mrs?]   # Manage flagspaces
 | fsr <newname> # Rename the flag space
 | fss<+-l>      # Manage the flagspace stack
 [0x100003ba0]> fsl
-|    0 * classes
-| 108 * functions
-|  84 * imports
-|   0 * platform.ports
-|  87 * pointers
-|   0 * registers
-|   0 * registers.extended
-|   0 * registers.mmio
-|  91 * relocs
-|  13 * sections
-|   3 * segments
-|  95 * strings
-|  55 * symbols
+    0 * classes
+    6 * imports
+   22 * relocs
+   26 * sections
+   16 * segments
+   16 * strings
+   28 * symbols
 ```
 
 Here you can find some command examples using flagspaces:
@@ -51,22 +45,16 @@ Here you can find some command examples using flagspaces:
 [0x100003ba0]> fs symbols     ; select only flags in symbols flagspace
 [0x100003ba0]> fsl
     0 . classes
-  108 . functions
-   84 . imports
-    0 . platform.ports
-   87 . pointers
-    0 . registers
-    0 . registers.extended
-    0 . registers.mmio
-   91 . relocs
-   13 . sections
-    3 . segments
-   95 . strings
-   55 * symbols              ; symbols are selected
+    6 . imports
+   22 . relocs
+   26 . sections
+   16 . segments
+   16 . strings
+   28 * symbols              ; symbols are selected
 [0x100003ba0]> fl            ; list only flags in symbols flagspace
 [0x100003ba0]> fs *          ; select all flagspaces
 [0x100003ba0]> f myflag      ; create a new flag called 'myflag'
-[0x100003ba0]> f-myflag      ; delete the flag called 'myflag'
+[0x100003ba0]> f- myflag     ; delete the flag called 'myflag'
 ```
 
 You can rename flags with `fr`.
@@ -78,38 +66,24 @@ inside the functions, with simple and ubiquitous names like `loop` or `return`. 
 "local" flags, which are tied to the function where they reside. It is possible to add them using `f.` command:
 
 ```
-[0x00003a04]> pd 10
-│      0x00003a04      48c705c9cc21.  mov qword [0x002206d8], 0xffffffffffffffff ;
-[0x2206d8:8]=0
-│      0x00003a0f      c60522cc2100.  mov byte [0x00220638], 0     ; [0x220638:1]=0
-│      0x00003a16      83f802         cmp eax, 2
-│  .─< 0x00003a19      0f84880d0000   je 0x47a7
-│  │   0x00003a1f      83f803         cmp eax, 3
-│ .──< 0x00003a22      740e           je 0x3a32
-│ ││   0x00003a24      83e801         sub eax, 1
-│.───< 0x00003a27      0f84ed080000   je 0x431a
-││││   0x00003a2d      e8fef8ffff     call sym.imp.abort           ; void abort(void)
-││││   ; CODE XREF from main (0x3a22)
-││╰──> 0x00003a32      be07000000     mov esi, 7
-[0x00003a04]> f. localflag @ 0x3a32
-[0x00003a04]> f.
-0x00003a32 localflag   [main + 210]
-[0x00003a04]> pd 10
-│      0x00003a04      48c705c9cc21.  mov qword [0x002206d8], 0xffffffffffffffff ;
-[0x2206d8:8]=0
-│      0x00003a0f      c60522cc2100.  mov byte [0x00220638], 0     ; [0x220638:1]=0
-│      0x00003a16      83f802         cmp eax, 2
-│  .─< 0x00003a19      0f84880d0000   je 0x47a7
-│  │   0x00003a1f      83f803         cmp eax, 3
-│ .──< 0x00003a22      740e           je 0x3a32                    ; main.localflag
-│ ││   0x00003a24      83e801         sub eax, 1
-│.───< 0x00003a27      0f84ed080000   je 0x431a
-││││   0x00003a2d      e8fef8ffff     call sym.imp.abort           ; void abort(void)
-││││   ; CODE XREF from main (0x3a22)
-││`──>  .localflag:
-││││   ; CODE XREF from main (0x3a22)
-││`──> 0x00003a32      be07000000     mov esi, 7
-[0x00003a04]>
+[0x000011e9]> pd 4
+|           0x000011e9      cmp   qword [var_10h], 0x00
+|       ,=< 0x000011ee      jz    0x122e
+|       |   0x000011f0      mov   rdx, qword [var_30h]
+|       |   0x000011f4      mov   rax, qword [var_10h]
+[0x000011e9]> f. localflag @ 0x122e
+[0x000011e9]> f.l
+0x0000122e localflag   [main + 165]
+[0x000011e9]> pd 4
+|           0x000011e9      cmp   qword [var_10h], 0x00
+|       ,=< 0x000011ee      jz    .localflag                           ; main.localflag
+|       |   0x000011f0      mov   rdx, qword [var_30h]
+|       |   0x000011f4      mov   rax, qword [var_10h]
+[0x000011e9]> pd 3 @ 0x1226
+|           0x00001226      mov   rdi, rax
+|           0x00001229      call  sym.imp.free
+|            .localflag:
+|           0x0000122e      mov   eax, 0x00
 ```
 
 ### Flag Zones
@@ -118,7 +92,7 @@ Rizin offers flag zones, which lets you label different offsets on the scrollbar
 through large binaries. You can set a flag zone on the current seek using:
 
 ```
-[0x00003a04]> fz flag-zone-name
+[0x00001090]> fz flag-zone-name
 ```
 
 Set `e scr.scrollbar=1` and go to the Visual mode, to see your flag zone appear on the scrollbar on the right end of

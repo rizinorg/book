@@ -46,9 +46,9 @@ a [section](../basic_commands/sections.md) named `.rom` will be added during ana
 
 #### Adding CPU profiles
 
-CPU profiles are stored in SDB files under the directory `lirbz/asm/cpus` and that's where you will have to put
+CPU profiles are stored in SDB files under the directory `librz/arch/cpus` and that's where you will have to put
 your new profile. The files follow a naming convention like `arch-cpu`. You can see the complete list of things 
-that are parsed at `librz/analysis/arch_profile.c` and if necessary, a new key can be easily added.
+that are parsed at `librz/arch/platform_profile.c` and if necessary, a new key can be easily added.
 
 To add a new CPU profile, firstly make sure that you have the name of the CPU defined in the list of CPUs defined
 by the variable `cpus` in the corresponding architecture's disassembler plugin (`RzAsmPlugin`). Then, simply add 
@@ -56,14 +56,14 @@ the SDB file in the directory, add the entry in the `meson.build` of the same di
 the right CPU and architecture and analyze again (`aa`) to load up the CPU profile.
 
 For reference, you can see the previously added CPU profile of ATmega16 here:
-[librz/asm/cpus/avr-ATmega16.sdb.txt](https://github.com/rizinorg/rizin/blob/dev/librz/asm/cpus/avr-ATmega16.sdb.txt). 
+[librz/arch/cpus/avr-ATmega16.sdb.txt](https://github.com/rizinorg/rizin/blob/dev/librz/arch/cpus/avr-ATmega16.sdb.txt). 
 
 ### Platform profiles
 
 Platform profiles are designed with an idea to support adding information that is pertaining to a specific board
 or a microcontroller. For example, most of the Raspberry Pi-s use a specific Broadcom chip and its peripherals 
 like registers and interrupts will be the same for all Raspberry Pi-s. These profiles can be selected using the 
-configuration variable `asm.platforms` and is loaded during analysis (`aa`). If you run `e asm.platform=?`, you 
+configuration variable `asm.platform` and is loaded during analysis (`aa`). If you run `e asm.platform=?`, you 
 can see the supported platforms by the selected architecture and CPU.
 
 Let's have a look at Broadcom 2835's platform profile:
@@ -83,7 +83,7 @@ Just like in CPU profiles, the `name` will be added as a flag and the `comment` 
 
 #### Adding platform profiles
 
-Platform profiles are stored in `librz/asm/platforms/` and that's where you will have to put your profile. They
+Platform profiles are stored in `librz/arch/platforms/` and that's where you will have to put your profile. They
 follow a naming convention like `arch-cpu-platform`.
 
 To add a new platform profile, we will have to define the name of the platform in the variable `platforms` in 
@@ -92,4 +92,4 @@ CPU is it's not already added. Then, add the entry in the `meson.build` of the s
 Choose the right CPU, architecture and platform and analyze again (`aa`).
 
 You can also check out the platform profiles that were previously added at
-[librz/asm/platforms/arm-arm1176-bcm2835.sdb.txt](https://github.com/rizinorg/rizin/blob/dev/librz/asm/platforms/arm-arm1176-bcm2835.sdb.txt).
+[librz/arch/platforms/arm-arm1176-bcm2835.sdb.txt](https://github.com/rizinorg/rizin/blob/dev/librz/arch/platforms/arm-arm1176-bcm2835.sdb.txt).

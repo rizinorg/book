@@ -4,12 +4,14 @@
 
 For bulk processing, you may want to have a higher-level overview of differences.
 
-The `-d` option serves to calculate the distance between the two binaries using either Myers algorithm or
-the Levenshtein algorithm.
+The `-d` option serves to calculate the distance between the two binaries using the Myers algorithm, the
+Levenshtein algorithm, the Myers algorithm over rolling chunks (`lcs-roll`) or the ssdeep comparison.
 
 ```
  -d --------> myers (myers algorithm)
        |----> leven (levenshtein algorithm)
+       |----> lcs-roll (myers algorithm over FastCDC chunks)
+       |----> ssdeep (context triggered piecewise hashing)
 ```
 
 ### Myers algorithm:
@@ -21,9 +23,9 @@ as contrasts the O(k2) time required to compute a solution from scratch.
 Thus, the algorithm performs well when the two strings are similar. 
 
 ```shell
-$  rz-diff -d myers /usr/bin/true /usr/bin/false
-similarity: 0.997
-distance: 242
+$ rz-diff -d myers /usr/bin/true /usr/bin/false
+similarity: 0.999
+distance: 90
 ```
 
 ### Levenshtein distance:
@@ -33,9 +35,34 @@ the difference between two sequences. Informally, the Levenshtein distance betwe
 of single-character edits (insertions, deletions or substitutions) required to change one word into the other.  
 
 ```shell
-$ rz-diff -d leven /bin/true /bin/false
-similarity: 0.997
-distance: 130
+$ rz-diff -d leven /usr/bin/true /usr/bin/false
+similarity: 0.999
+distance: 47
+```
+
+### Rolling chunks (lcs-roll):
+
+`lcs-roll` splits both inputs in chunks with FastCDC and runs the Myers algorithm on them. The default chunk size is 128
+bytes and `-0` changes it. This mode also prints the chunk size.
+
+```shell
+$ rz-diff -d lcs-roll /usr/bin/true /usr/bin/false
+similarity: 0.796
+distance: 15028
+chunksize: 128
+```
+
+### ssdeep:
+
+`ssdeep` compares two ssdeep fuzzy hashes, so with `-i` the arguments are the hashes (as printed by
+`rz-hash -a ssdeep`) and not files.
+
+```shell
+$ rz-hash -a ssdeep /usr/bin/true /usr/bin/false
+/usr/bin/true: 0x00000000-0x0000a938 ssdeep: 768:zkLGTijp1SsFgdyg2GYPUHeIriqboXEVK:z6Gq1FgdZHYPu
+/usr/bin/false: 0x00000000-0x0000a938 ssdeep: 768:nkLGfiZp1SsFgdyg2GYPUHeIriqboXEVK:n6Gw1FgdZHYPu
+$ rz-diff -d ssdeep -i 768:zkLGTijp1SsFgdyg2GYPUHeIriqboXEVK:z6Gq1FgdZHYPu 768:nkLGfiZp1SsFgdyg2GYPUHeIriqboXEVK:n6Gw1FgdZHYPu
+similarity: 0.909
 ```
 
 ## Hexadecimal Diffing:
@@ -53,16 +80,9 @@ parsing through the hexdump of the files individually.
  - `: <seek address in hex/decimal>` : seeks the address provided and bring the window to start dump from the seeked address.
  - `?` : shows the help screen in the visual mode which can be exited with 'q'/esc keys.
 
-The bytes that differ are: `rz-diff -H /bin/true /bin/false`
+The bytes that differ are: `rz-diff -H /usr/bin/true /usr/bin/false`
 
 ```
-$ rz-bin -s /usr/bin/ls | head
-[Symbols]
-nth paddr      vaddr      bind   type   size lib name                            
----------------------------------------------------------------------------------
-104 ---------- 0x00025280 GLOBAL OBJ    8        __progname
-105 ---------- 0x00025290 GLOBAL OBJ    4        optind
-107 ---------- 0x000252a8 WEAK   OBJ    8        program_invocation_name
 ┌─────────────────────────── [a8c8]( true )─────────────────────────────────────────────────────────────────────────── [a8c8]( false )─────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │                                                 0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F                                             0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F                                                │
 │                           0x0000000000000000 | 7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00  | .ELF............ | 0x0000000000000000 | 7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00  | .ELF............ |                          │
@@ -87,29 +107,29 @@ nth paddr      vaddr      bind   type   size lib name
 `-S` mode allows you to adjust the window size of the hexadecimal view to your preference.
 Minimmum: `W = 120 H = 20`
 
-Example : `rz-diff -HS 120x20 /bin/true /bin/false`
+Example : `rz-diff -HS 120x20 /usr/bin/true /usr/bin/false`
 
 ### File Type Based Diffing
 
 `t` option computes the difference between two files based on its type.
 
 ```
- -t [type] Compute the difference between two files based on its type:
-              bytes      | compare raw bytes in the files (only for small files)
-              lines      | compare text files
-              functions  | compare functions found in the files
-              classes    | compare classes found in the files
-              command    | compare command output returned when executed in both files
-                         | require -0 <cmd> and -1 <cmd> is optional
-              entries    | compare entries found in the files
-              fields     | compare fields found in the files
-              graphs     | compare 2 functions and outputs in graphviz/dot format
-                         | require -0 <fcn name|offset> and -1 <fcn name|offset> is optional
-              imports    | compare imports found in the files
-              libraries  | compare libraries found in the files
-              sections   | compare sections found in the files
-              strings    | compare strings found in the files
-              symbols    | compare symbols found in the files
+ -t bytes     Compare raw bytes in the files (only for small files)
+ -t lines     Compare text files
+ -t functions Compare functions found in the files
+              optional -0 <fcn name|offset> to compare only one function
+ -t classes   Compare classes found in the files
+ -t command   Compare command output returned when executed in both files
+              requires -0 <cmd> and -1 <cmd> is optional
+ -t entries   Compare entries found in the files
+ -t fields    Compare fields found in the files
+ -t graphs    Compare 2 functions and outputs in graphviz/dot format
+              requires -0 <fcn name|offset> and -1 <fcn name|offset> is optional
+ -t imports   Compare imports found in the files
+ -t libraries Compare libraries found in the files
+ -t sections  Compare sections found in the files
+ -t strings   Compare strings found in the files
+ -t symbols   Compare symbols found in the files
 ```
 
 ### Diffing ASCII-text files:
@@ -128,80 +148,47 @@ $ rz-diff -t lines genuine cracked
 It this mode, it will give you three columns for all functions: "First file offset", "Percentage of matching" and "Second file offset".
 
 ```
-rz-diff  -t functions /usr/bin/true /usr/bin/false
-.-----------------------------------------------------------------------------------------------------------------------------------.
-| name0                          | size0 | addr0      | type     | similarity | addr1      | size1 | name1                          |
-)-----------------------------------------------------------------------------------------------------------------------------------(
-| fcn.000022c0                   | 10    | 0x000022c0 | COMPLETE | 1.000000   | 0x000022c0 | 10    | fcn.000022c0                   |
-| sym.imp.free                   | 10    | 0x000022d0 | COMPLETE | 1.000000   | 0x000022d0 | 10    | sym.imp.free                   |
-| sym.imp.abort                  | 10    | 0x000022e0 | COMPLETE | 1.000000   | 0x000022e0 | 10    | sym.imp.abort                  |
-| sym.imp.__errno_location       | 10    | 0x000022f0 | COMPLETE | 1.000000   | 0x000022f0 | 10    | sym.imp.__errno_location       |
-| sym.imp.strncmp                | 10    | 0x00002300 | COMPLETE | 1.000000   | 0x00002300 | 10    | sym.imp.strncmp                |
-| sym.imp._exit                  | 10    | 0x00002310 | COMPLETE | 1.000000   | 0x00002310 | 10    | sym.imp._exit                  |
-| sym.imp.__fpending             | 10    | 0x00002320 | COMPLETE | 1.000000   | 0x00002320 | 10    | sym.imp.__fpending             |
-| sym.imp.reallocarray           | 10    | 0x00002330 | COMPLETE | 1.000000   | 0x00002330 | 10    | sym.imp.reallocarray           |
-| sym.imp.textdomain             | 10    | 0x00002340 | COMPLETE | 1.000000   | 0x00002340 | 10    | sym.imp.textdomain             |
-| sym.imp.fclose                 | 10    | 0x00002350 | COMPLETE | 1.000000   | 0x00002350 | 10    | sym.imp.fclose                 |
-| sym.imp.bindtextdomain         | 10    | 0x00002360 | COMPLETE | 1.000000   | 0x00002360 | 10    | sym.imp.bindtextdomain         |
-| sym.imp.dcgettext              | 10    | 0x00002370 | COMPLETE | 1.000000   | 0x00002370 | 10    | sym.imp.dcgettext              |
-| sym.imp.__ctype_get_mb_cur_max | 10    | 0x00002380 | COMPLETE | 1.000000   | 0x00002380 | 10    | sym.imp.__ctype_get_mb_cur_max |
-| sym.imp.strlen                 | 10    | 0x00002390 | COMPLETE | 1.000000   | 0x00002390 | 10    | sym.imp.strlen                 |
-| sym.imp.__stack_chk_fail       | 10    | 0x000023a0 | COMPLETE | 1.000000   | 0x000023a0 | 10    | sym.imp.__stack_chk_fail       |
-| sym.imp.strrchr                | 10    | 0x000023b0 | COMPLETE | 1.000000   | 0x000023b0 | 10    | sym.imp.strrchr                |
-| sym.imp.lseek                  | 10    | 0x000023c0 | COMPLETE | 1.000000   | 0x000023c0 | 10    | sym.imp.lseek                  |
-| sym.imp.memset                 | 10    | 0x000023d0 | COMPLETE | 1.000000   | 0x000023d0 | 10    | sym.imp.memset                 |
-| sym.imp.mbrtoc32               | 10    | 0x000023e0 | COMPLETE | 1.000000   | 0x000023e0 | 10    | sym.imp.mbrtoc32               |
-| sym.imp.memcmp                 | 10    | 0x000023f0 | COMPLETE | 1.000000   | 0x000023f0 | 10    | sym.imp.memcmp                 |
-| sym.imp.fputs_unlocked         | 10    | 0x00002400 | COMPLETE | 1.000000   | 0x00002400 | 10    | sym.imp.fputs_unlocked         |
-| sym.imp.calloc                 | 10    | 0x00002410 | COMPLETE | 1.000000   | 0x00002410 | 10    | sym.imp.calloc                 |
-| sym.imp.strcmp                 | 10    | 0x00002420 | COMPLETE | 1.000000   | 0x00002420 | 10    | sym.imp.strcmp                 |
-| sym.imp.fputc_unlocked         | 10    | 0x00002430 | COMPLETE | 1.000000   | 0x00002430 | 10    | sym.imp.fputc_unlocked         |
-| sym.imp.memcpy                 | 10    | 0x00002440 | COMPLETE | 1.000000   | 0x00002440 | 10    | sym.imp.memcpy                 |
-| sym.imp.fileno                 | 10    | 0x00002450 | COMPLETE | 1.000000   | 0x00002450 | 10    | sym.imp.fileno                 |
-| sym.imp.malloc                 | 10    | 0x00002460 | COMPLETE | 1.000000   | 0x00002460 | 10    | sym.imp.malloc                 |
-| sym.imp.nl_langinfo            | 10    | 0x00002480 | COMPLETE | 1.000000   | 0x00002480 | 10    | sym.imp.nl_langinfo            |
-| sym.imp.__freading             | 10    | 0x00002490 | COMPLETE | 1.000000   | 0x00002490 | 10    | sym.imp.__freading             |
-| sym.imp.realloc                | 10    | 0x000024a0 | COMPLETE | 1.000000   | 0x000024a0 | 10    | sym.imp.realloc                |
-| sym.imp.setlocale              | 10    | 0x000024b0 | COMPLETE | 1.000000   | 0x000024b0 | 10    | sym.imp.setlocale              |
-| sym.imp.__printf_chk           | 10    | 0x000024c0 | COMPLETE | 1.000000   | 0x000024c0 | 10    | sym.imp.__printf_chk           |
-| sym.imp.error                  | 10    | 0x000024d0 | COMPLETE | 1.000000   | 0x000024d0 | 10    | sym.imp.error                  |
-| sym.imp.exit                   | 10    | 0x00002500 | COMPLETE | 1.000000   | 0x00002500 | 10    | sym.imp.exit                   |
-| sym.imp.fwrite                 | 10    | 0x00002510 | COMPLETE | 1.000000   | 0x00002510 | 10    | sym.imp.fwrite                 |
-| sym.imp.__fprintf_chk          | 10    | 0x00002520 | COMPLETE | 1.000000   | 0x00002520 | 10    | sym.imp.__fprintf_chk          |
-| sym.imp.mbsinit                | 10    | 0x00002530 | COMPLETE | 1.000000   | 0x00002530 | 10    | sym.imp.mbsinit                |
-| sym.imp.iswprint               | 10    | 0x00002540 | COMPLETE | 1.000000   | 0x00002540 | 10    | sym.imp.iswprint               |
-| sym.imp.__ctype_b_loc          | 10    | 0x00002550 | COMPLETE | 1.000000   | 0x00002550 | 10    | sym.imp.__ctype_b_loc          |
-| fcn.000026b0                   | 34    | 0x000026b0 | COMPLETE | 1.000000   | 0x000026b0 | 34    | fcn.000026b0                   |
-| fcn.00002770                   | 833   | 0x00002770 | PARTIAL  | 0.979592   | 0x00002770 | 833   | fcn.00002770                   |
-| fcn.00002ba0                   | 166   | 0x00002ba0 | PARTIAL  | 0.993976   | 0x00002ba0 | 166   | fcn.00002ba0                   |
-| fcn.00002c50                   | 79    | 0x00002c50 | PARTIAL  | 0.987342   | 0x00002c50 | 79    | fcn.00002c50                   |
-| fcn.00002cb0                   | 220   | 0x00002cb0 | PARTIAL  | 0.972727   | 0x00002cb0 | 220   | fcn.00002cb0                   |
-| fcn.00002da0                   | 5447  | 0x00002da0 | PARTIAL  | 0.998348   | 0x00002da0 | 5447  | fcn.00002da0                   |
-| fcn.00004370                   | 486   | 0x00004370 | COMPLETE | 1.000000   | 0x00004370 | 486   | fcn.00004370                   |
-| fcn.00004c20                   | 120   | 0x00004c20 | COMPLETE | 1.000000   | 0x00004c20 | 120   | fcn.00004c20                   |
-| fcn.00005070                   | 1092  | 0x00005070 | PARTIAL  | 0.991758   | 0x00005070 | 1092  | fcn.00005070                   |
-| fcn.000055c0                   | 210   | 0x000055c0 | COMPLETE | 1.000000   | 0x000055c0 | 210   | fcn.000055c0                   |
-| fcn.000057f0                   | 28    | 0x000057f0 | COMPLETE | 1.000000   | 0x000057f0 | 28    | fcn.000057f0                   |
-| fcn.00005a80                   | 241   | 0x00005a80 | COMPLETE | 1.000000   | 0x00005a80 | 241   | fcn.00005a80                   |
-| fcn.00005c20                   | 54    | 0x00005c20 | COMPLETE | 1.000000   | 0x00005c20 | 54    | fcn.00005c20                   |
-| fcn.00005d20                   | 56    | 0x00005d20 | PARTIAL  | 0.964286   | 0x00005d20 | 56    | fcn.00005d20                   |
-| fcn.00005d60                   | 93    | 0x00005d60 | COMPLETE | 1.000000   | 0x00005d60 | 93    | fcn.00005d60                   |
-| fcn.00005dc0                   | 88    | 0x00005dc0 | COMPLETE | 1.000000   | 0x00005dc0 | 88    | fcn.00005dc0                   |
-| fcn.00005e20                   | 124   | 0x00005e20 | COMPLETE | 1.000000   | 0x00005e20 | 124   | fcn.00005e20                   |
-| fcn.00005eb0                   | 63    | 0x00005eb0 | COMPLETE | 1.000000   | 0x00005eb0 | 63    | fcn.00005eb0                   |
-| fcn.00005ef0                   | 109   | 0x00005ef0 | COMPLETE | 1.000000   | 0x00005ef0 | 109   | fcn.00005ef0                   |
-| fcn.00005f70                   | 54    | 0x00005f70 | PARTIAL  | 0.962963   | 0x00005f70 | 54    | fcn.00005f70                   |
-| fcn.00005fb0                   | 180   | 0x00005fb0 | PARTIAL  | 0.994444   | 0x00005fb0 | 180   | fcn.00005fb0                   |
-| fcn.00006070                   | 116   | 0x00006070 | COMPLETE | 1.000000   | 0x00006070 | 116   | fcn.00006070                   |
-| fcn.000060f0                   | 128   | 0x000060f0 | COMPLETE | 1.000000   | 0x000060f0 | 128   | fcn.000060f0                   |
-| fcn.000061b0                   | 18    | 0x000061b0 | COMPLETE | 1.000000   | 0x000061b0 | 18    | fcn.000061b0                   |
-`-----------------------------------------------------------------------------------------------------------------------------------'
+$ rz-diff -t functions /usr/bin/true /usr/bin/false
+┌───────────────────────────────────────────────────────────────────────────────────────────────┐
+│ name0        │ size0 │      addr0 │ type     │ similarity │      addr1 │ size1 │ name1        │
+│───────────────────────────────────────────────────────────────────────────────────────────────│
+│ fcn.00002040 │   125 │ 0x00002040 │ COMPLETE │ 1.000000   │ 0x00002040 │   125 │ fcn.00002040 │
+│ fcn.00002135 │    42 │ 0x00002135 │ COMPLETE │ 1.000000   │ 0x00002135 │    42 │ fcn.00002135 │
+│ fcn.0000215f │   107 │ 0x0000215f │ COMPLETE │ 1.000000   │ 0x0000215f │   107 │ fcn.0000215f │
+│ sym.error    │   173 │ 0x000021ca │ COMPLETE │ 1.000000   │ 0x000021ca │   173 │ sym.error    │
+│ fcn.00002277 │   263 │ 0x00002277 │ COMPLETE │ 1.000000   │ 0x00002277 │   263 │ fcn.00002277 │
+│ fcn.000025c0 │    34 │ 0x000025c0 │ COMPLETE │ 1.000000   │ 0x000025c0 │    34 │ fcn.000025c0 │
+│ fcn.000026c0 │  1227 │ 0x000026c0 │ COMPLETE │ 1.000000   │ 0x000026c0 │  1227 │ fcn.000026c0 │
+│ fcn.00002ba0 │   841 │ 0x00002ba0 │ PARTIAL  │ 0.989298   │ 0x00002ba0 │   841 │ fcn.00002ba0 │
+│ fcn.00002fe0 │    12 │ 0x00002fe0 │ COMPLETE │ 1.000000   │ 0x00002fe0 │    12 │ fcn.00002fe0 │
+│ fcn.00002ff0 │   131 │ 0x00002ff0 │ COMPLETE │ 1.000000   │ 0x00002ff0 │   131 │ fcn.00002ff0 │
+│ fcn.00003080 │   367 │ 0x00003080 │ COMPLETE │ 1.000000   │ 0x00003080 │   367 │ fcn.00003080 │
+│ fcn.00003200 │  6866 │ 0x00003200 │ PARTIAL  │ 0.998835   │ 0x00003200 │  6866 │ fcn.00003200 │
+│ fcn.00004c00 │   551 │ 0x00004c00 │ COMPLETE │ 1.000000   │ 0x00004c00 │   551 │ fcn.00004c00 │
+│ fcn.000054a0 │  1056 │ 0x000054a0 │ COMPLETE │ 1.000000   │ 0x000054a0 │  1056 │ fcn.000054a0 │
+│ fcn.00005920 │  1308 │ 0x00005920 │ COMPLETE │ 1.000000   │ 0x00005920 │  1308 │ fcn.00005920 │
+│ fcn.00005f50 │   221 │ 0x00005f50 │ COMPLETE │ 1.000000   │ 0x00005f50 │   221 │ fcn.00005f50 │
+│ fcn.00006030 │   223 │ 0x00006030 │ COMPLETE │ 1.000000   │ 0x00006030 │   223 │ fcn.00006030 │
+│ fcn.00006170 │   483 │ 0x00006170 │ COMPLETE │ 1.000000   │ 0x00006170 │   483 │ fcn.00006170 │
+│ fcn.00006360 │   352 │ 0x00006360 │ COMPLETE │ 1.000000   │ 0x00006360 │   352 │ fcn.00006360 │
+│ fcn.000064c0 │   304 │ 0x000064c0 │ COMPLETE │ 1.000000   │ 0x000064c0 │   304 │ fcn.000064c0 │
+│ fcn.000065f0 │    80 │ 0x000065f0 │ COMPLETE │ 1.000000   │ 0x000065f0 │    80 │ fcn.000065f0 │
+│ fcn.00006640 │   103 │ 0x00006640 │ COMPLETE │ 1.000000   │ 0x00006640 │   103 │ fcn.00006640 │
+│ fcn.000066b0 │  1594 │ 0x000066b0 │ COMPLETE │ 1.000000   │ 0x000066b0 │  1594 │ fcn.000066b0 │
+│ fcn.00006d50 │    53 │ 0x00006d50 │ COMPLETE │ 1.000000   │ 0x00006d50 │    53 │ fcn.00006d50 │
+│ fcn.00006d90 │   122 │ 0x00006d90 │ COMPLETE │ 1.000000   │ 0x00006d90 │   122 │ fcn.00006d90 │
+│ fcn.00006e10 │    43 │ 0x00006e10 │ COMPLETE │ 1.000000   │ 0x00006e10 │    43 │ fcn.00006e10 │
+│ fcn.00006e40 │    10 │ 0x00006e40 │ COMPLETE │ 1.000000   │ 0x00006e40 │    10 │ fcn.00006e40 │
+│ fcn.00006e50 │     9 │ 0x00006e50 │ COMPLETE │ 1.000000   │ 0x00006e50 │     9 │ fcn.00006e50 │
+│ fcn.00006e80 │   166 │ 0x00006e80 │ COMPLETE │ 1.000000   │ 0x00006e80 │   166 │ fcn.00006e80 │
+│ fcn.00006f40 │    19 │ 0x00006f40 │ COMPLETE │ 1.000000   │ 0x00006f40 │    19 │ fcn.00006f40 │
+└───────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Diffing classes in binaries:
 
 ```
-rz-diff -t classes /usr/bin/true /usr/bin/false
+$ rz-diff -t classes /usr/bin/true /usr/bin/false
 --- /usr/bin/true
 +++ /usr/bin/false
 ```
@@ -212,7 +199,7 @@ rz-diff -t classes /usr/bin/true /usr/bin/false
 ### Diffing entries in binaries
 
 ```
-rz-diff -t entries /usr/bin/true /usr/bin/false
+$ rz-diff -t entries /usr/bin/true /usr/bin/false
 --- /usr/bin/true
 +++ /usr/bin/false
 ```
@@ -220,7 +207,7 @@ rz-diff -t entries /usr/bin/true /usr/bin/false
 ### Diffing fields in binaries:
 
 ```
-rz-diff -t fields /usr/bin/true /usr/bin/false
+$ rz-diff -t fields /usr/bin/true /usr/bin/false
 --- /usr/bin/true
 +++ /usr/bin/false
 ```
@@ -228,7 +215,7 @@ rz-diff -t fields /usr/bin/true /usr/bin/false
 ### Diffing sections in binaries:
 
 ```
-rz-diff -t sections /usr/bin/true /usr/bin/false
+$ rz-diff -t sections /usr/bin/true /usr/bin/false
 --- /usr/bin/true
 +++ /usr/bin/false
 ```
@@ -236,43 +223,63 @@ rz-diff -t sections /usr/bin/true /usr/bin/false
 ### Diffing strings in binaries:
 
 ```
-rz-diff -t strings /usr/bin/true /usr/bin/false
---- /usr/bin/true
-+++ /usr/bin/false
-@@ -10,7 +10,7 @@
-       --help        display this help and exit
+$ rz-diff -t strings /usr/bin/yes /usr/bin/echo
+--- /usr/bin/yes
++++ /usr/bin/echo
+@@ -1,20 +1,27 @@
++  \\      backslash
+  \a      alert (bell)
+  \b      backspace
+  \c      produce no further output
+  \e      escape
+  \f      form feed
+  \n      new line
+  \r      carriage return
+  \t      horizontal tab
+  \v      vertical tab
 
- Written by %s, %s, %s,
-%s, %s, %s, %s,
-and %s.
++
+Your shell may have its own version of %s, which usually supersedes
+the version described here.  Please refer to your shell's documentation
+for details about the options it supports.
 
- Copyright %s %d Free Software Foundation, Inc.
--Exit with a status code indicating success.
-+Exit with a status code indicating failure.
- Written by %s, %s, %s,
-%s, %s, %s, and %s.
+ License GPLv3+: GNU GPL version 3 or later <%s>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
 
- Written by %s, %s, %s,
-%s, %s, and %s.
-
- https://www.gnu.org/software/coreutils/
-@@ -59,6 +59,6 @@
- ASCII
- POSIX
- UTF-8
-+false
- shell
- %s
+-Repeatedly output a line with all specified STRING(s), or 'y'.
 
 
--true
++  \0NNN   byte with octal value NNN (1 to 3 digits)
+  \xHH    byte with hexadecimal value HH (1 to 2 digits)
 
++
+...
 ```
 
 ### Diffing symbols in binaries:
 
 ```
-rz-diff -t symbols /usr/bin/true /usr/bin/false
---- /usr/bin/true
-+++ /usr/bin/false
+$ rz-diff -t symbols /usr/bin/yes /usr/bin/echo
+--- /usr/bin/yes
++++ /usr/bin/echo
+@@ -0,6 +0,7 @@
+ (null) (null) _ITM_deregisterTMCloneTable
+ (null) (null) _ITM_registerTMCloneTable
++(null) (null) __assert_fail
+ (null) (null) __ctype_b_loc
+ (null) (null) __ctype_get_mb_cur_max
+ (null) (null) __cxa_atexit
+@@ -18,10 +19,8 @@
+ (null) (null) __vfprintf_chk
+ (null) (null) _exit
+ (null) (null) abort
+-(null) (null) aligned_alloc
+ (null) (null) bindtextdomain
+ (null) (null) calloc
+-(null) (null) close
+ (null) (null) dcgettext
+ (null) (null) error
+ (null) (null) error_at_line
+...
 ```
