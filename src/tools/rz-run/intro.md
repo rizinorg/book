@@ -25,7 +25,7 @@ The format of the profile is very simple. Note the most important keys - `progra
 One of the most common usage cases - redirect the output of debugged program in rizin.
 For this you need to use `stdio`, `stdout`, `stdin`, `input`, and a couple similar keys.
 
-Here is the basic profile example:
+Here is the basic profile example (it is what `rz-run -t` prints, `rz-run -l` lists all the directives):
 
 ```bash
 program=/bin/ls
@@ -33,10 +33,11 @@ arg1=/bin
 # arg2=hello
 # arg3="hello\nworld"
 # arg4=:048490184058104849
-# arg5=:!ragg2 -p n50 -d 10:0x8048123
+# arg5=:!rz-gg -p n50 -d 10:0x8048123
 # arg6=@arg.txt
 # arg7=@300@ABCD # 300 chars filled with ABCD pattern
-# system=rizin =
+# system=rizin -
+# daemon=false
 # aslr=no
 setenv=FOO=BAR
 # unsetenv=FOO

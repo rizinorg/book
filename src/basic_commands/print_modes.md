@@ -9,57 +9,55 @@ like C structures, disassembly listings, decompilation listing, be a result of a
 Below is a list of available print modes listed by `p?`:
 
 ```
-[0x00001100]> p?
-Usage: p[=68abcdDfiImrstuxz] [arg|len] [@addr]  
-| p[b|B|xb] [len] ([S])   bindump N bits skipping S bytes
-| p[iI][df] [len]         print N ops/bytes (f=func) (see pi? and pdq)
-| p[kK] [len]             print key in randomart (K is for mosaic)
-| p-[?][jh] [mode]        bar|json|histogram blocks (mode: e?search.in)
-| p2 [len]                8x8 2bpp-tiles
-| p6[de] [len]            base64 decode/encode
-| p8[?][j] [len]          8bit hexpair list of bytes
-| p=[?][bep] [N] [L] [b]  show entropy/printable chars/chars bars
-| pa[edD] [arg]           pa:assemble  pa[dD]:disasm or pae: esil from hex
-| pb[?] [n]               bitstream of N bits
-| pB[?] [n]               bitstream of N bytes
-| pc[?][p] [len]          output C (or python) format
-| pC[aAcdDxw] [rows]      print disassembly in columns (see hex.cols and pdq)
-| pd[?] [sz] [a] [b]      disassemble N opcodes (pd) or N bytes (pD)
-| pf[?][.nam] [fmt]       print formatted data (pf.name, pf.name $<expr>)
-| pF[?][apx]              print asn1, pkcs7 or x509
-| pg[?][x y w h] [cmd]    create new visual gadget or print it (see pg? for details)
-| ph[?][=|hash] ([len])   calculate hash for a block
-| pi[?][bdefrj] [num]     print instructions
-| pI[?][iI][df] [len]     print N instructions/bytes (f=func)
-| pj[?] [len]             print as indented JSON
-| pm[?] [magic]           print libmagic data (see pm? and /m?)
-| po[?] hex               print operation applied to block (see po?)
-| pp[?][sz] [len]         print patterns, see pp? for more help
-| pr[?][glx] [len]        print N raw bytes (in lines or hexblocks, 'g'unzip)
-| ps[?][pwz] [len]        print pascal/wide/zero-terminated strings
-| pt[?][dn] [len]         print different timestamps
-| pu[?][w] [len]          print N url encoded bytes (w=wide)
-| pv[?][jh] [mode]        show variable/pointer/value in memory
-| px[?][owq] [len]        hexdump of N bytes (o=octal, w=32bit, q=64bit)
-| plf                     print the RzIL output of the function
+[0x00001090]> p?
+Usage: p<?>   # Print commands
+| p2 [<n>]               # Print 8x8 2bpp tiles.
+| p8[jf]                 # Print 8bit hexpair list of bytes.
+| pb[?] <n> <skip>=0     # Print bitstream of <n> bits, skipping the first <skip> bits.
+| pB[?] <n>              # Print bitstream of <n> bytes
+| pa[ed?]                # Print (dis)assembly of given hexpairs/assembly
+| pc[?]                  # Print bytes as code byte arrays.
+| pD[jqt] [<n_bytes>]    # Disassemble N bytes (can be negative)
+| pC<dDaAxw>             # Print disassembly in columns
+| pd[?]                  # Print Disassembly
+| pf[?]                  # Print formatted data
+| pF<abpx8A>             # Deserializes ASN.1, PKCS, X509, ProtoBuf, AXML, etc.. formats
+| ph[l]                  # Print hash/message digest or entropy
+| pi[?]                  # Print instructions
+| pI[f]                  # Print instructions
+| pj                     # Parse, format and print JSON at current offset.
+| pl<fF>                 # Print RzIL
+| pp<?>                  # Print patterns
+| pt[.dhn]               # Print timestamps
+| pk [<len>]             # Print cryptographic key in randomart
+| pK [<len>]             # Print cryptographic key in randomart mosaic
+| pm[j] [<file/directory>] # Search magics and print the long description of them.
+| po<?>                  # Print operation applied on the data
+| pr[cgxz]               # Print raw bytes in different representations
+| ps[?]                  # Print string at the current offset.
+| pv[j1248]              # Print bytes based on current bitness and endianness
+| px[?]                  # Show hexdump
+| p6<ed>                 # Base64 decoding/encoding
+| pu[w0]                 # URL-encoded strings
+| p-[jeh]                # Blocks information representation as a horisontal bar and summary
+| p=[?]                  # Blocks information representation as a histogram
 ```
 
 Tip: when using json output, you can append the `~{}` to the command to get a pretty-printed version of the output:
 
 ```
 [0x00000000]> olj
-[{"raised":false,"fd":563280,"uri":"malloc://512","from":0,"writable":true,"size":512,"overlaps":false}]
+[{"raised":true,"fd":3,"uri":"malloc://512","from":0,"writable":true,"size":512}]
 [0x00000000]> olj~{}
 [
-	{
-		"raised": false,
-		"fd": 563280,
-		"uri": "malloc://512",
-		"from": 0,
-		"writable": true,
-		"size": 512,
-		"overlaps": false
-	}
+  {
+    "raised": true,
+    "fd": 3,
+    "uri": "malloc://512",
+    "from": 0,
+    "writable": true,
+    "size": 512
+  }
 ]
 ```
 
@@ -71,49 +69,54 @@ chapter earlier in the book.
 `px` gives a user-friendly output showing 16 pairs of numbers per row with offsets and raw representations:
 
 ```
-[0x00001100]> px
+[0x00001090]> px
 - offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
-0x00001100  f30f 1efa 31ed 4989 d15e 4889 e248 83e4  ....1.I..^H..H..
-0x00001110  f050 5445 31c0 31c9 488d 3dca 0000 00ff  .PTE1.1.H.=.....
-0x00001120  15b3 2e00 00f4 662e 0f1f 8400 0000 0000  ......f.........
+0x00001090  f30f 1efa 31ed 4989 d15e 4889 e248 83e4  ....1.I..^H..H..
+0x000010a0  f050 5445 31c0 31c9 488d 3dda 0000 00ff  .PTE1.1.H.=.....
+0x000010b0  150b 2f00 00f4 662e 0f1f 8400 0000 0000  ../...f.........
 ```
 
 #### Show Hexadecimal Words Dump (32 bits)
 
 ```
-[0x00001100]> pxw
-0x00001100  0xfa1e0ff3 0x8949ed31 0x89485ed1 0xe48348e2  ....1.I..^H..H..
-0x00001110  0x455450f0 0xc931c031 0xca3d8d48 0xff000000  .PTE1.1.H.=.....
-0x00001120  0x002eb315 0x2e66f400 0x00841f0f 0x00000000  ......f.........
+[0x00001090]> pxw
+0x00001090  0xfa1e0ff3 0x8949ed31 0x89485ed1 0xe48348e2  ....1.I..^H..H..
+0x000010a0  0x455450f0 0xc931c031 0xda3d8d48 0xff000000  .PTE1.1.H.=.....
+0x000010b0  0x002f0b15 0x2e66f400 0x00841f0f 0x00000000  ../...f.........
 
-[0x00001100]> e cfg.bigendian
+[0x00001090]> e asm.arch=arm
+
+[0x00001090]> e cfg.bigendian
 false
 
-[0x00001100]> e cfg.bigendian=true
+[0x00001090]> e cfg.bigendian=true
 
-[0x00001100]> pxw
-0x00001100  0xf30f1efa 0x31ed4989 0xd15e4889 0xe24883e4  ....1.I..^H..H..
-0x00001110  0xf0505445 0x31c031c9 0x488d3dca 0x000000ff  .PTE1.1.H.=.....
-0x00001120  0x15b32e00 0x00f4662e 0x0f1f8400 0x00000000  ......f.........
+[0x00001090]> pxw
+0x00001090  0xf30f1efa 0x31ed4989 0xd15e4889 0xe24883e4  ....1.I..^H..H..
+0x000010a0  0xf0505445 0x31c031c9 0x488d3dda 0x000000ff  .PTE1.1.H.=.....
+0x000010b0  0x150b2f00 0x00f4662e 0x0f1f8400 0x00000000  ../...f.........
 
-[0x00001100]> e cfg.bigendian=false
+[0x00001090]> e cfg.bigendian=false
 ```
+
+Not every architecture can be switched to big endian: with `asm.arch=x86`, `e cfg.bigendian=true` fails with
+`cannot change to big endian (arch 'x86' supports only little endian)`, which is why `asm.arch=arm` is selected above.
 
 #### 8 bits Hexpair List of Bytes
 
 ```
-[0x00001100]> p8 16
+[0x00001090]> p8 16
 f30f1efa31ed4989d15e4889e24883e4
 ```
 
 #### Show Hexadecimal Quad-words Dump (64 bits)
 
 ```
-[0x00001100]> pxq
-0x00001100  0x8949ed31fa1e0ff3  0xe48348e289485ed1   ....1.I..^H..H..
-0x00001110  0xc931c031455450f0  0xff000000ca3d8d48   .PTE1.1.H.=.....
-0x00001120  0x2e66f400002eb315  0x0000000000841f0f   ......f.........
-0x00001130  0x4800002ed93d8d48  0x394800002ed2058d   H.=....H......H9
+[0x00001090]> pxq
+0x00001090  0x8949ed31fa1e0ff3  0xe48348e289485ed1   ....1.I..^H..H..
+0x000010a0  0xc931c031455450f0  0xff000000da3d8d48   .PTE1.1.H.=.....
+0x000010b0  0x2e66f400002f0b15  0x0000000000841f0f   ../...f.........
+0x000010c0  0x4800002f793d8d48  0x394800002f72058d   H.=y/..H..r/..H9
 ```
 
 ### Date/Time Formats
@@ -130,154 +133,92 @@ Usage: pt[.dhn]   # Print timestamps
 | ptn # Print NTFS time (64 bit `cfg.bigendian`, since January 1, 1601)
 ```
 
-For example, you can 'view' the current buffer as timestamps in the ntfs time:
+The timestamp commands take no arguments, they read the data at the current seek and print as many timestamps as fit
+in the current block (4 bytes for `pt`, `ptd` and `pth`, 8 bytes for `ptn`). For example, you can 'view' the
+current buffer as timestamps in the ntfs time:
 
 ```
-[0x08048000]> e cfg.bigendian=false
-[0x08048000]> pt 4
-29:04:32948 23:12:36 +0000
-[0x08048000]> e cfg.bigendian=true
-[0x08048000]> pt 4
-20:05:13001 09:29:21 +0000
+[0x00001090]> b 8
+[0x00001090]> ptn
+Thu Jul 16 17:29:08 2054 UTC
 ```
 
-As you can see, the endianness affects the result. Once you have printed a timestamp, you can grep the output, for
-example, by year:
+As you can see, the endianness affects the result (here using an architecture which supports both):
 
 ```
-[0x08048000]> pt ~1974 | wc -l
-15
-[0x08048000]> pt ~2022
-27:04:2022 16:15:43 +0000
+[0x00001090]> e asm.arch=arm
+[0x00001090]> b 4
+[0x00001090]> e cfg.bigendian=false
+[0x00001090]> pt
+Fri Dec 22 23:42:43 2102 UTC
+[0x00001090]> e cfg.bigendian=true
+[0x00001090]> pt
+Sun Mar 22 09:20:58 2099 UTC
 ```
 
-The default date format can be configured using the `cfg.datefmt` variable. Formatting rules for it follow the well
-known strftime(3) format. Check the manpage for more details, but these are the most important:
+Once you have printed a timestamp, you can grep the output, for example, by year:
 
 ```
-%a  The abbreviated name of the day of the week according to the current locale.
-%A  The full name of the day of the week according to the current locale.
-%d  The day of the month as a decimal number (range 01 to 31).
-%D  Equivalent to %m/%d/%y.  (Yecch—for Americans only).
-%H  The hour as a decimal number using a 24-hour clock (range 00 to 23).
-%I  The hour as a decimal number using a 12-hour clock (range 01 to 12).
-%m  The month as a decimal number (range 01 to 12).
-%M  The minute as a decimal number (range 00 to 59).
-%p  Either "AM" or "PM" according to the given time value.
-%s  The number of seconds since the Epoch, 1970-01-01 00:00:00  +0000 (UTC). (TZ)
-%S  The second as a decimal number (range 00 to 60).  (The range is up to 60 to allow for occasional leap seconds.)
-%T  The time in 24-hour notation (%H:%M:%S).  (SU)
-%y  The year as a decimal number without a century (range 00 to 99).
-%Y  The year as a decimal number including the century.
-%z  The +hhmm or -hhmm numeric timezone (that is, the hour and minute offset from UTC). (SU)
-%Z  The timezone name or abbreviation.
+[0x00001090]> e cfg.bigendian=false
+[0x00001090]> b 64
+[0x00001090]> pt ~2102
+Fri Dec 22 23:42:43 2102 UTC
+```
+
+Timestamps are printed in UTC. The `time.zone` variable (offset in hours relative to GMT) shifts the printed time:
+
+```
+[0x00001090]> b 4
+[0x00001090]> e time.zone=2
+[0x00001090]> pt
+Sat Dec 23 01:42:43 2102 UTC
 ```
 
 ### Basic Types
 
-There are print modes available for all basic types. If you are interested in a more complex structure, type `pf??`
-for format characters and `pf???` for examples:
+There are print modes available for all basic types. If you are interested in a more complex structure, type `pf?`
+for the list of format characters and examples (`pf??` prints only the format reference and the examples):
 
 ```
-[0x00499999]> pf??
-Usage: pf[j*q] <format>   # Show data using given format string
-| pf <format>       # Show data using given format string
-| pfj <format>      # Show data using given format string (JSON mode)
-| pf* <format>      # Show data using given format string (rizin mode)
-| pfq <format>      # Show data using given format string (quiet mode)
+[0x00001090]> pf?
+Usage: pf[?]   # Print formatted data
+| pf[jq] <format>          # Show data using given format string
+| pf- <formatname>         # Remove named format
+| pf-*                     # Remove all named formats
+| pfa <format>             # Apply format string at given address and define flags for each field
+| pfc <format>             # Show data using given format string with C syntax
+| pfd <format>             # Show data using given format string as DOT
+| pf.[jq] [<formatname>]   # Show data using given named format
+| pfn[j] [<formatname> [<formatstring>]] # List named formats/Print named format string/Define a new named format
+| pfo [<file>]             # Load a Format Definition File (FDF)
+| pfs <format>             # Print the size of format in bytes
+| pfv <format>             # Print the value for named format
+| pfw <format> [<value>]   # Write data using given format string
 
-Formats:
-| b # byte (unsigned)
-| B # resolve enum bitfield (see t?)
-| c # char (signed byte)
-| C # byte in decimal
-| d # 0xHEX value (4 bytes) (see 'i' and 'x' formats)
-| D # disassemble one opcode
-| e # temporarily swap endian
-| E # resolve enum name (see t?)
-| f # float value (4 bytes)
-| F # double float value (8 bytes)
-| i # signed integer value (4 bytes) (see 'd' and 'x' formats)
-| n # next char specifies size of signed value (1, 2, 4, or 8 byte(s))
-| N # next char specifies size of unsigned value (1, 2, 4, or 8 byte(s))
-| o # octal value (4 bytes)
-| p # pointer reference (2, 4, or 8 bytes)
-| q # quadword (8 bytes)
-| Q # octoword (uint128_t) (16 bytes)
-| r # CPU register (`pf r (eax)plop`)
-| s # 32 bit pointer to string (4 bytes)
-| s # 32 bit pointer to string (4 bytes)
-| t # 32 bit UNIX timestamp (4 bytes)
-| T # show ten first bytes of buffer
-| u # uleb128 (variable length)
-| w # word (2 bytes unsigned short in hex)
-| x # 0xHEX value and flag (fd @ addr) (see 'd' and 'i' formats)
-| X # show formatted hexpairs
-| z # null terminated string
-| Z # null terminated wide string
-| ? # data structure `pf ? (struct_name)example_name`
-| * # next char is pointer (honors 'asm.bits')
-| + # toggle show flags for each offset
-| : # skip 4 bytes
-| . # skip 1 byte
-| ; # rewind 4 bytes
-| , # rewind 1 byte
-```
-
-Use triple-question-mark `pf???` to get some examples using print format strings.
-
-```
-[0x00001100]> pf???
-Usage: p[=68abcdDfiImrstuxz] [arg|len] [@addr]  
-| p[b|B|xb] [len] ([S])   bindump N bits skipping S bytes
-| p[iI][df] [len]         print N ops/bytes (f=func) (see pi? and pdq)
-| p[kK] [len]             print key in randomart (K is for mosaic)
-| p-[?][jh] [mode]        bar|json|histogram blocks (mode: e?search.in)
-| p2 [len]                8x8 2bpp-tiles
-| p6[de] [len]            base64 decode/encode
-| p8[?][j] [len]          8bit hexpair list of bytes
-| p=[?][bep] [N] [L] [b]  show entropy/printable chars/chars bars
-| pa[edD] [arg]           pa:assemble  pa[dD]:disasm or pae: esil from hex
-| pb[?] [n]               bitstream of N bits
-| pB[?] [n]               bitstream of N bytes
-| pc[?][p] [len]          output C (or python) format
-| pC[aAcdDxw] [rows]      print disassembly in columns (see hex.cols and pdq)
-| pd[?] [sz] [a] [b]      disassemble N opcodes (pd) or N bytes (pD)
-| pf[?][.nam] [fmt]       print formatted data (pf.name, pf.name $<expr>)
-| pF[?][apx]              print asn1, pkcs7 or x509
-| pg[?][x y w h] [cmd]    create new visual gadget or print it (see pg? for details)
-| ph[?][=|hash] ([len])   calculate hash for a block
-| pi[?][bdefrj] [num]     print instructions
-| pI[?][iI][df] [len]     print N instructions/bytes (f=func)
-| pj[?] [len]             print as indented JSON
-| pm[?] [magic]           print libmagic data (see pm? and /m?)
-| po[?] hex               print operation applied to block (see po?)
-| pp[?][sz] [len]         print patterns, see pp? for more help
-| pr[?][glx] [len]        print N raw bytes (in lines or hexblocks, 'g'unzip)
-| ps[?][pwz] [len]        print pascal/wide/zero-terminated strings
-| pt[?][dn] [len]         print different timestamps
-| pu[?][w] [len]          print N url encoded bytes (w=wide)
-| pv[?][jh] [mode]        show variable/pointer/value in memory
-| px[?][owq] [len]        hexdump of N bytes (o=octal, w=32bit, q=64bit)
-| plf                     print the RzIL output of the function
+Sized integers (lowercase=LE UPPER=BE):
+| x1 / x2 / x4 / x8 # hex unsigned, N bytes
+...
 ```
 
 Some examples are below:
-```
-[0x00001100]> pf i
-0x00001100 = -98693133
-
-[0x00001100]> pf f
-0x00001100 = -2.05176598e+35
 
 ```
+[0x00001090]> pf d4
+0x00001090 = -98693133 [LE]
+
+[0x00001090]> pf f4
+0x00001090 = -2.05176598e+35 [LE]
+```
+
+Note that the bare format letters (like `i`, `f`, `x`, `w`) are deprecated: they still work, but print a warning
+asking to use the sized forms (`d4`, `f4`, `x4`, `x2`).
 
 ### High-level Languages Views
 
 Valid print code formats for human-readable languages are:
 
 ```
-0x00001100]> pc?
+[0x00001090]> pc?
 Usage: pc[?]   # Print bytes as code byte arrays.
 | pc [<len>]  # Generate a C/C++ byte array.
 | pch         # Generate a C/C++ 16 bits array.
@@ -297,6 +238,15 @@ Usage: pc[?]   # Print bytes as code byte arrays.
 | pcs [<len>] # Generate a Swift byte array.
 | pcy [<len>] # Generate a Yara match pattern.
 | pc* [<len>] # Generate a rizin commands for writing the byte array.
+
+Useful modifiers:
+| pch @e:cfg.bigendian=<true|false> # Change endianness for pch, pcw and pcd commands
+| pc @! <n>                     # Change the N of bytes (i.e. block size).
+
+Example of usages:
+| pch @! 64 @e:cfg.bigendian=true # Generate a C 32 bits array in big endian format, using 64 bytes
+| pcp 1024                   # Generate a Python byte array of size 1024
+| pcj 10                     # Generate a JSON bytes array of size 10
 ```
 
 If we need to create a .c file containing a binary blob, use the `pc` command, that creates this output. The default
@@ -305,11 +255,11 @@ size is like in many other commands: the block size, which can be changed with t
 We can also just temporarily override this block size by expressing it as an argument.
 
 ```
-[0x00001100]> pc 32
+[0x00001090]> pc 32
 #define ARRAY_SIZE 32
 const uint8_t array[ARRAY_SIZE] = {
   0xf3, 0x0f, 0x1e, 0xfa, 0x31, 0xed, 0x49, 0x89, 0xd1, 0x5e, 0x48, 0x89, 0xe2, 0x48, 0x83, 0xe4,
-  0xf0, 0x50, 0x54, 0x45, 0x31, 0xc0, 0x31, 0xc9, 0x48, 0x8d, 0x3d, 0xca, 0x00, 0x00, 0x00, 0xff
+  0xf0, 0x50, 0x54, 0x45, 0x31, 0xc0, 0x31, 0xc9, 0x48, 0x8d, 0x3d, 0xda, 0x00, 0x00, 0x00, 0xff
 };
 ```
 
@@ -320,26 +270,29 @@ usually reference information about functions' actions (asserts, debug or info m
 various string formats:
 
 ```
-[0x00001100]> ps?
-Usage: ps[?]   # Print string at the current offset
-| ps[j] <delimiter>=null # Print the autodetected string at the current offset (null->zero-terminated, block->block-terminated)
-| ps+[j]                 # Print libc++ std::string (same-endian, ascii, zero-terminated)
-| psb[q]                 # Print all the strings in current block
-| psc[?]                 # Generate a C/C++ string
-| psi[?]                 # Print the first string in the current block
-| psp[j] <bits>=8        # Print the pascal string at the current offset
-| pss[?]                 # Print string at the current offset in screen (wrap width)
-| psm[j]                 # Print buffer as a utf16be string
-| psM[j]                 # Print buffer as a utf32be string
-| psn[j]                 # Print string with escaped new lines
-| psw[j]                 # Print buffer as a utf16le string
-| psW[j]                 # Print buffer as a utf32le string
+[0x00001090]> ps?
+Usage: ps[?]   # Print string at the current offset.
+| ps[j] <encoding>=settings <delimiter>=null # Print the string at the current offset in the block.
+| ps+[j]                     # Print libc++ std::string (same-endian, ascii, zero-terminated)
+| psb[jq]                    # Print all the strings in current block
+| psc[?]                     # Generate a C/C++ string
+| psi[j]                     # Print the first string in the current block
+| psp[j] <bits>=8            # Print the pascal string at the current offset
+| pss[?]                     # Print string at the current offset in screen (wrap width)
+| psu[j]                     # Print buffer as a utf8 string (alias for 'ps utf8 null').
+| psm[j]                     # Print buffer as a utf16be string (alias for 'ps utf16be null').
+| psM[j]                     # Print buffer as a utf32be string (alias for 'ps utf32be null').
+| psn[j]                     # Print string with escaped new lines
+| psw[j]                     # Print buffer as a utf16le string (alias for 'ps utf16le null').
+| psW[j]                     # Print buffer as a utf32le string (alias for 'ps utf32le null').
+
+Detailed help for ps <encoding>=settings <delimiter>=null is provided by ps??.
 ```
 
 Most strings are zero-terminated. Below there is an example using the debugger to continue the execution of a program
 until it executes the 'open' syscall. When we recover the control over the process, we get the arguments passed to the
 syscall, pointed by %ebx. In the case of the 'open' call, it is a zero terminated string which we can inspect using
-`psz`.
+`ps`.
 
 ```
 [0x4A13B8C0]> dcs open
@@ -350,7 +303,7 @@ syscall, pointed by %ebx. In the case of the 'open' call, it is a zero terminate
   ecx  0x00000000    esp  0xbfbedb1c    eflags 0x200246
   edx  0x00000000    ebp  0xbfbedbb0    cPaZstIdor0 (PZI)
 [0x4A13B8C0]>
-[0x4A13B8C0]> psz @ 0x4a151c91
+[0x4A13B8C0]> ps @ 0x4a151c91
 /etc/ld.so.cache
 ```
 
@@ -359,28 +312,23 @@ syscall, pointed by %ebx. In the case of the 'open' call, it is a zero terminate
 It is also possible to print various packed data types using the `pf` command:
 
 ```
-[0xB7F08810]> pf xxS @ rsp
-0x7fff0d29da30 = 0x00000001
-0x7fff0d29da34 = 0x00000000
-0x7fff0d29da38 = 0x7fff0d29da38 -> 0x0d29f7ee /bin/ls
+[0x00001090]> pf x4x4p
+0x00001090 = 0xfa1e0ff3 [LE]
+0x00001094 = 0x8949ed31 [LE]
+0x00001098 = 0xe48348e289485ed1
 ```
 
-This can be used to look at the arguments passed to a function. To achieve this, simply pass a 'format memory string'
+This can be used to look at the arguments passed to a function (for example, by using `@ rsp` while debugging). To achieve this, simply pass a 'format memory string'
 as an argument to `pf`, and temporally change the current seek position/offset using `@`. It is also possible to define
 arrays of structures with `pf`. To do this, prefix the format string with a numeric value. You can also define a name
 for each field of the structure by appending them as a space-separated arguments list.
 
 ```
-[0x4A13B8C0]> pf 2*xw pointer type @ esp
-0x00404888 [0] {
-   pointer :
-(*0xffffffff8949ed31)      type : 0x00404888 = 0x8949ed31
-   0x00404890 = 0x48e2
-}
-0x00404892 [1] {
-(*0x50f0e483)    pointer : 0x00404892 = 0x50f0e483
-	 type : 0x0040489a = 0x2440
-}
+[0x00001090]> pf 2x4x2 pointer type
+0x00001090 : pointer = 0xfa1e0ff3 [LE]
+0x00001094 :    type = 0xed31 [LE]
+0x00001096 : pointer = 0x5ed18949 [LE]
+0x0000109a :    type = 0x8948 [LE]
 ```
 
 A practical example for using `pf` on a binary of a GStreamer plugin:
@@ -421,42 +369,43 @@ bytes.
 * `pD` : Disassemble N bytes (can be negative)
 
 ```
-[0x00001100]> pd 1
+[0x00001090]> pd 1
             ;-- entry0:
             ;-- section..text:
             ;-- _start:
-            0x00001100      endbr64                                    ; [14] -r-x section size 409 named .text
+            0x00001090      endbr64                                    ; [11] -r-x section size 421 named .text
 ```
 
 ### Selecting Target Architecture
 
-The architecture flavor for the disassembler is defined by the `asm.arch` eval variable. You can use `e asm.arch=??` to list all available architectures.
+The architecture flavor for the disassembler is defined by the `asm.arch` eval variable. You can use `e asm.arch=?` to list all available architectures.
 
 ```
-[0x00001100]> e asm.arch=??
+[0x00001090]> e asm.arch=?
 _dAeI 8 16       6502        LGPL3   6502/NES/C64/Tamagotchi/T-1000 CPU
-adAeI 8          8051        PD      8051 Intel CPU
-_dA__ 32         amd29k      LGPL3   AMD 29k RISC CPU (by deroad)
+adAeI 8          8051        PD      Intel 8051 disassembler
+_dA__ 32 64      alpha       LGPL3   DEC Alpha Capstone-based disassembler
+_dA__ 32         amd29k      LGPL3   AMD 29k RISC disassembler (by deroad)
 _dA__ 16 32      arc         GPL3    Argonaut RISC Core
-adAeI 16 32 64   arm         BSD     Capstone ARM disassembler
+adAeI 16 32 64   arm         BSD     ARM Capstone-based disassembler
 a____ 16 32 64   arm.as      LGPL3   as ARM Assembler (use RZ_ARM32_AS and RZ_ARM64_AS environment) (by pancake)
-adAeI 8 16       avr         LGPL3   AVR Atmel
+adAeI 8 16       avr         LGPL3   Atmel AVR disassembler
 adA_I 16 32 64   bf          LGPL3   Brainfuck (by pancake, nibble) v4.0.0
+_dA__ 64         bpf         LGPL3   eBPF disassembler (by Jagath-P)
+_dA__ 16         c166        LGPL3   Siemens/Infineon C166 microcontroller disassembler
+_dA__ 32         cbpf        LGPL3   cBPF disassembler (by Jagath-P)
 _dA__ 32         chip8       LGPL3   Chip8 disassembler
-_dA__ 16 32 64   cil         LGPL3   .NET Common Intermediate Language
-_dA__ 16         cr16        LGPL3   cr16 disassembly plugin
-_dA__ 32         cris        GPL3    Axis Communications 32-bit embedded processor (by pancake)
-adA__ 32 64      dalvik      LGPL3   AndroidVM Dalvik
-ad___ 16         dcpu16      PD      Mojang's DCPU-16
-_dA__ 32 64      ebc         LGPL3   EFI Bytecode (by Fedor Sakharov)
+_dA__ 16 32 64   cil         LGPL3   .NET CIL/MSIL (Common Intermediate Language) bytecode disassembler
+_dA__ 16         cr16        LGPL3   CompactRISC CR16 disassembler
+_dA__ 32         cris        GPL3    Axis Communications 32-bit embedded processor disassembler (by pancake)
+adA__ 32 64      dalvik      LGPL3   Dalvik (Android VM) bytecode disassembler
+ad___ 16         dcpu16      PD      Mojang's DCPU-16 disassembler
+_dA__ 32 64      ebc         LGPL3   EFI bytecode disassembler (by Fedor Sakharov)
 adAeI 16         gb          LGPL3   GameBoy(TM) (z80-like) (by condret)
-_dAe_ 16         h8300       LGPL3   H8/300 disassembly plugin
+_dAeI 16         h8300       LGPL3   Hitachi/Renesas H8/300 disassembly plugin
+_dA__ 16         h8500       LGPL3   Hitachi/Renesas H8/500 disassembler (by billow)
 _dA_I 32         hexagon     LGPL3   Qualcomm Hexagon (QDSP6) V6 (by Rot127)
-_d___ 32         hppa        GPL3    HP PA-RISC
-_dA__ 4          i4004       LGPL3   Intel 4004 microprocessor
-_dA__ 8          i8080       BSD     Intel 8080 CPU
-adA__ 32         java        LGPL-3  Java bytecode disassembler (by deroad)
-_d___ 32         lanai       GPL3    LANAI
+_dA__ 32 64      hppa        LGPL3   HP PA-RISC Capstone-based disassembler (by xvilka)
 ...
 ```
 
@@ -466,7 +415,7 @@ There are multiple options which can be used to configure the output of the disa
 described in `el asm.`
 
 ```
-[0x00001100]> el asm.
+[0x00001090]> el asm.
         asm.analysis: Analyze code and refs while disassembling (see analysis.strings)
             asm.arch: Set the arch to be used by asm
        asm.assembler: Set the plugin name to use when assembling
@@ -501,34 +450,23 @@ and `asm.esil` which outputs [ESIL](../disassembling/esil.md) ('Evaluable String
 ESIL's goal is to have a human-readable representation of every opcode semantics. Such representations can be evaluated
 (interpreted) to emulate effects of individual instructions.
 
-### Print gadgets
-
-In Rizin, visual gadgets allows the users to cast or display the output of a particular Rizin command anywhere on the
-screen while in Visual mode. This command is unrelated with displaying [ROP Gadgets](../refcard/intro.html#searching).
-
-Using the commands under `pg` (print gadgets), we can add, remove and change the location of these visual gadgets.
-You can add a gadget using `pg`:
-
-```
-pg 10 10 10 10 ddr
-```
-
-This will add the output of the Rizin command `ddr` be printed on the screen. The four arguments to be passed are
-the position (like coordinates) and the height and width of the gadget you would like to see. This command requires
-the configuration variable `scr.gadgets` to be turned on.
-
-See `pg?` for more information.
-
 ### Print Patterns
 
 The `pp` command group generates deterministic patterns that are handy for fuzzing, debugging, and exploit development.
 
 ```
 [0x00000000]> pp?
-Usage: pp[?]   # Print patterns
-| pp[ad] [len]   # Print different patterns
-| ppd <len>      # Print De Bruijn pattern of length <len>
-| ppd/ <value>    # Show the offset of <value> in the default De Bruijn pattern (honors cfg.bigendian)
+Usage: pp<?>   # Print patterns
+| pp0 [<len>]  # Print buffer filled with zeroes
+| pp1 [<len>]  # Print incremental byte pattern (honor lower bits of current address and block size)
+| pp2 [<len>]  # Print incremental word pattern
+| pp4 [<len>]  # Print incremental dword pattern
+| pp8 [<len>]  # Print incremental qword pattern
+| ppa [<len>]  # Print Latin alphabet pattern
+| ppd [<len>]  # Print De Brujin pattern
+| ppd/ <value> # Return the offset where <value> appears in the default De Bruijn pattern
+| ppf [<len>]  # Print buffer filled with 0xFF
+| ppn [<len>]  # Print numeric pin pattern
 ```
 
 #### De Bruijn patterns
@@ -537,9 +475,20 @@ De Bruijn sequences are cyclic patterns in which every substring of the chosen w
 
 **Generate a De Bruijn pattern**
 
+`ppd` prints the pattern as hexpairs (the bytes are ASCII text):
+
 ```
 [0x00000000]> ppd 100
-AABAACAADAAEAAFAAGAAHAAIAAJAAKAALAAMAANAAOAAPAAQAARAASAATAAUAAVAAWAAXAAYAAZAAaAAbAAcAAdAAeAAfAAgAAh
+4141414241414341414441414541414641414741414841414941414a41414b41414c41414d41414e41414f41415041415141415241415341415441415541415641415741415841415941415a414161414162414163414164414165414166414167414168
+```
+
+The same bytes written to memory with `wD 100` show the text pattern:
+
+```
+[0x00000000]> wD 100
+[0x00000000]> b 100
+[0x00000000]> ps ascii block
+AAABAACAADAAEAAFAAGAAHAAIAAJAAKAALAAMAANAAOAAPAAQAARAASAATAAUAAVAAWAAXAAYAAZAAaAAbAAcAAdAAeAAfAAgAAh
 ```
 
 **Locate an observed value**
@@ -548,6 +497,7 @@ Use `ppd/ <value>` to look up where a value appears in the De Bruijn pattern. Th
 The value is a sequence of ASCII bytes. In the example below it searches for "AWAA".
 
 ```
+[0x00000000]> e asm.arch=arm
 [0x00000000]> e cfg.bigendian=false
 [0x00000000]> ppd/ 0x41574141
 64

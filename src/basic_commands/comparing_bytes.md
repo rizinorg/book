@@ -14,7 +14,7 @@ Inside Rizin, the functionalities exposed by rz-diff are available with the `c` 
 in a number of formats and then compares it against values found at current seek position.
 
 ```
-[0x00001100]> c?
+[0x00001090]> c?
 Usage: c[?]   # Compare block with given data
 | c[j] <string>    # Compare an escaped <string> with data at current offset
 | c1 <addr>        # Compare 8-bit data at current offset with the data at <addr>
@@ -33,37 +33,40 @@ Usage: c[?]   # Compare block with given data
 To compare memory contents at current seek position against a given string of values, use `cx`:
 
 ```
-[0x00001100]> p8 4
+[0x00000000]> p8 4
 7f454c46
 
-[0x00001100]> cx 7f 45 90 46
-Compare 3/4 equal bytes
-0x00001102 (byte=03)   90 ' '  ->  4c 'L'
+[0x00000000]> cx 7f 45 90 46
+0x00000002 (byte=03)   4c 'L'  ->  90 ' '
 Compare 3/4 equal bytes (75%)
-[0x00001100]>
+[0x00000000]>
 ```
 
-Another subcommand of the `c` command is `cc` which stands for "compare code".
-To compare a byte sequence with a sequence in memory:
+Another subcommand of the `c` command is `cc`, which compares the hexdump of a block of data at the given address
+with the hexdump of the data at the current offset (the amount of data is the block size). Lines that differ are
+marked with `!` and lines that are equal with `|`:
 
 ```
-[0x4A13B8C0]> cc 0x39e8e089 @ 0x4A13B8C0
+[0x00000000]> b 16
+[0x00000000]> cc 0x1090 @ 0
+0x00000000 7f454c46020101000000000000000000 .ELF............ !
 ```
 
-To compare contents of two functions specified by their names:
+`ccc` shows only the lines that differ, `cX` shows a hexdiff and `ccd` compares the disassembly of the two
+locations. To compare the contents of two functions specified by their names:
 
 ```
-[0x08049A80]> cc sym.main2 @ sym.main
+[0x00001189]> cc sym.main @ sym.main
+0x00001189 554889e54883ec40897dcc488975c048 UH..H..@.}.H.u.H |
 ```
 
 The number parameter can be math expressions which use flag names and anything allowed in an expression:
 
 ```
 [0x00000000]> cx 7f469046
-
-Compare 2/4 equal bytes
 0x00000001 (byte=02)   45 'E'  ->  46 'F'
 0x00000002 (byte=03)   4c 'L'  ->  90 ' '
+Compare 2/4 equal bytes (50%)
 ```
 
 You can use the compare command to find differences between a current block and a file previously dumped to a disk:

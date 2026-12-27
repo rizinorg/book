@@ -1,5 +1,14 @@
 # Creating an rz-pm package of the plugin
 
+::: {.callout-warning}
+The `rz-pm` described in this chapter (the bash based script and its `RZPM_*` package files) was removed from Rizin
+before the 0.7.0 release, see [rz-pm](../tools/rz-pm/intro.md). The new, separate `rz-pm`
+([rizinorg/rz-pm](https://github.com/rizinorg/rz-pm)) reads packages from the `rz-pm-db` repository, where
+a package is a YAML-style file with the fields `name`, `version`, `summary`, `description` and `source` (`url`, `hash`,
+`directory`, `build_system`, e.g. `meson`, and `build_arguments`). Check its README for the current format: the package
+format below is kept for reference only.
+:::
+
 Rizin has its own [packaging manager](../tools/rz-pm/intro.md), and we can easily
 add newly written plugin for everyone to access.
 

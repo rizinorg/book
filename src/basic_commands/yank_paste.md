@@ -18,7 +18,7 @@ bindings which are aliases for `y` and `yy` commands of the command-line interfa
 ```
 [0x00000000]> y?
 Usage: y[?]   # Yank/paste bytes from/to memory
-| y[j*q] [<len>]    # Yank bytes / Show yank contents
+| y[jq] [<len>]     # Yank bytes / Show yank contents
 | ye                # Open cfg.editor to edit the clipboard
 | yf <len> <file>   # Yank <len> bytes from file
 | yfa <file>        # Yank whole file into clipboard
@@ -36,24 +36,22 @@ Sample session:
 ```
 [0x00000000]> s 0x100    ; seek at 0x100
 [0x00000100]> y 100      ; yanks 100 bytes from here
-[0x00000200]> s 0x200    ; seek 0x200
+[0x00000100]> s 0x200    ; seek 0x200
 [0x00000200]> yy         ; pastes 100 bytes
 ```
 
 You can perform a yank and paste in a single line by just using the `yt` command (yank-to). The syntax is as follows:
 
 ```
-[0x4A13B8C0]> x
-   offset   0 1  2 3  4 5  6 7  8 9  A B  0123456789AB
-0x4A13B8C0, 89e0 e839 0700 0089 c7e8 e2ff ...9........
-0x4A13B8CC, ffff 81c3 eea6 0100 8b83 08ff ............
-0x4A13B8D8, ffff 5a8d 2484 29c2           ..Z.$.).
+[0x00001090]> px 24
+- offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
+0x00001090  f30f 1efa 31ed 4989 d15e 4889 e248 83e4  ....1.I..^H..H..
+0x000010a0  f050 5445 31c0 31c9                      .PTE1.1.
 
-[0x4A13B8C0]> yt 8 0x4A13B8CC @ 0x4A13B8C0
+[0x00001090]> yt 8 0x109c @ 0x1090
 
-[0x4A13B8C0]> x
-   offset   0 1  2 3  4 5  6 7  8 9  A B  0123456789AB
-0x4A13B8C0, 89e0 e839 0700 0089 c7e8 e2ff ...9........
-0x4A13B8CC, 89e0 e839 0700 0089 8b83 08ff ...9........
-0x4A13B8D8, ffff 5a8d 2484 29c2           ..Z.$.).
+[0x00001090]> px 24
+- offset -   0 1  2 3  4 5  6 7  8 9  A B  C D  E F  0123456789ABCDEF
+0x00001090  f30f 1efa 31ed 4989 d15e 4889 f30f 1efa  ....1.I..^H.....
+0x000010a0  31ed 4989 31c0 31c9                      1.I.1.1.
 ```

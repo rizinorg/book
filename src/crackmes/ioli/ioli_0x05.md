@@ -5,12 +5,21 @@ This is the sixth crackme.
 ```
 $ rz-bin -z ./crackme0x05
 [Strings]
-nth paddr      vaddr      len size section type  string                    
----------------------------------------------------------------------------
-0   0x0000066b 0x0804866b 13  14   .rodata ascii Password OK!\n
-1   0x00000679 0x08048679 20  21   .rodata ascii Password Incorrect!\n
-2   0x0000068e 0x0804868e 24  25   .rodata ascii IOLI Crackme Level 0x05\n
-3   0x000006a7 0x080486a7 10  11   .rodata ascii Password: 
+     paddr      vaddr len size section type  string                    
+-----------------------------------------------------------------------
+0x00000271 0x08048271  14   15 .dynstr ascii __gmon_start__
+0x00000280 0x08048280   9   10 .dynstr ascii libc.so.6
+0x0000028a 0x0804828a   6    7 .dynstr ascii printf
+0x00000291 0x08048291   6    7 .dynstr ascii sscanf
+0x00000298 0x08048298   4    5 .dynstr ascii exit
+0x0000029d 0x0804829d  14   15 .dynstr ascii _IO_stdin_used
+0x000002ac 0x080482ac  17   18 .dynstr ascii __libc_start_main
+0x000002be 0x080482be   6    7 .dynstr ascii strlen
+0x000002c5 0x080482c5   9   10 .dynstr ascii GLIBC_2.0
+0x0000066b 0x0804866b  13   14 .rodata ascii Password OK!\n
+0x00000679 0x08048679  20   21 .rodata ascii Password Incorrect!\n
+0x0000068e 0x0804868e  24   25 .rodata ascii IOLI Crackme Level 0x05\n
+0x000006a7 0x080486a7  10   11 .rodata ascii Password: 
 ```
 
 No interesting strings, so let's analyze.
@@ -34,7 +43,7 @@ undefined4 main(void)
     return 0;
 }
 
-[0x080483d0]> ps @ 0x80486b2
+[0x080483d0]> ps @ 0x80486b2 @! 2
 %s
 ```
 

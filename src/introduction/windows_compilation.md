@@ -48,7 +48,7 @@ Any time you wish to enter this environment, open the Anaconda Prompt and re-iss
 1. Enter the Rizin Conda environment, if needed (`activate rizin`)
 2. Download meson + ninja
 3. `pip install meson ninja`
-4. Verify Meson is version 0.50 or higher (`meson -v`)
+4. Verify Meson is version 0.58 or higher (`meson -v`)
 
 #### Install Git for Windows
 All Rizin code is managed via the Git version control system and [hosted on GitHub](https://github.com/rizinorg).
@@ -71,7 +71,7 @@ Follow these steps to install Git for Windows.
 Follow these steps to clone the Rizin git repository.
 
 1. In your Rizin Conda environment, navigate to a location where the code will be saved and compiled. This location needs approximately **3-4GiB** of space
-2. Clone the repository with `git clone --recurse-submodules https://github.com/rizinorg/rizin.git`
+2. Clone the repository with `git clone https://github.com/rizinorg/rizin.git`
 
 #### Compile Rizin Code
 Follow these steps to compile the Rizin Code.

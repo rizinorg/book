@@ -1,10 +1,10 @@
 # Heap
 
 rizin's `dm` subcommands can also display a map of the heap which is useful for those who are interested in inspecting
-the heap and its content. Simply execute `dmh` to show a map of the heap:
+the heap and its content. Simply execute `dmhg` to show a map of the heap:
 
 ```
-[0x55c392ae1189]> dmh
+[0x55c392ae1189]> dmhg
 Arena @ 0x7f10940c1b80
 Chunk(status=free,      addr=0x55c3934c9290, size=0x50, flags=PREV_INUSE)
 Chunk(status=allocated, addr=0x55c3934c92e0, size=0x90, flags=PREV_INUSE)
@@ -14,7 +14,7 @@ Chunk(status=free,      addr=0x55c3934c9370, size=0x20c90, flags=PREV_INUSE)[top
 You can also see a graph layout of the heap:
 
 ```
-[0x7fae46236ca6]> dmhg
+[0x7fae46236ca6]> dmhgg
 Arena @ 0x7f10940c1b80
 Heap Layout
 ┌────────────────────────────────────┐
@@ -37,10 +37,10 @@ Heap Layout
    └───────────────────────────────┘
 ```
 
-To get information about bins of the main arena use the `dmhd` command.
+To get information about bins of the main arena use the `dmhgd` command.
 
 ```
-[0x55c392ae1189]> dmhd
+[0x55c392ae1189]> dmhgd
 Tcache bins in Main Arena @ 0x7f10940c1b80
 Tcache_bin[03] Items: 1
  -> Chunk(addr=0x55c3934c9290, size=0x50, flags=PREV_INUSE)
@@ -64,24 +64,22 @@ Large bins in Arena @ 0x7f10940c1b80
 Found 0 chunks in 0 large bins
 ```
 
-Other heap commands can be found under `dmh`, check `dmh?` for the full list.
+Other glibc heap commands can be found under `dmhg`, check `dmhg?` for the full list.
 
 ```
-[0x00000000]> dmh?
-Usage: dmh[?]   # Glibc heap commands
-| dmh[j*l] [<malloc_state>] # List heap chunks of an arena
-| dmha                     # List all the arenas
-| dmhb[?] [<bin_num|bin_num:malloc_state>] # Display double linked list for bins in an arena. Use dmhbg command for
-                                             graphical representation.
-| dmhc                     # Get info about heap chunk at current offset
-| dmhd[j] [<bin_type>]     # Display state of bins in an arena. <bin_type> can be tcache/fast/unsorted/small/large
-| dmhf[?] [<fastbin_num|fastbin_num:malloc_state>] # Display all parsed fastbins of main_arena's or a particular arena
-                                                     fastbinY instance
-| dmhg [<malloc_state>]    # Display heap graph of a particular arena
-| dmhi [<malloc_state>]    # Display heap_info structure/structures for a given arena
-| dmhm[*] [<malloc_state>] # List all elements of struct malloc_state
-| dmht                     # Display all parsed thread cache bins of all arena's tcache instance
+[0x00000000]> dmhg?
+Usage: dmhg[?]   # Glibc heap commands
+| dmhg[jl] [<malloc_state>] # List heap chunks of an arena
+| dmhga                     # List all the arenas
+| dmhgb[jg] [<bin_num|bin_num:malloc_state>] # Display double linked list for bins in an arena.
+| dmhgc                     # Get info about heap chunk at current offset
+| dmhgd[j] [<bin_type>]     # Display state of bins in an arena. <bin_type> can be tcache/fast/unsorted/small/large
+| dmhgf [<fastbin_num|fastbin_num:malloc_state>] # Display all parsed fastbins of main_arena's or a particular arena fastbinY instance
+| dmhgg [<malloc_state>]    # Display heap graph of a particular arena
+| dmhgi [<malloc_state>]    # Display heap_info structure/structures for a given arena
+| dmhgm[j] [<malloc_state>] # List all elements of struct malloc_state
+| dmhgt                     # Display all parsed thread cache bins of all arena's tcache instance
 ```
 
-Rizin supports Glibc, Jemalloc < 5.0 and Windows heap.
+Rizin supports Glibc, Jemalloc (4.5.0 and 5.3.0, see `dmhj?`) and Windows heap (see `dmhw?`).
 

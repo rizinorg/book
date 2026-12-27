@@ -10,7 +10,7 @@ Visual Panels is characterized by the following core functionalities:
 
 CUI met some useful GUI as the menu, that is Visual Panels.
 
-Panels can be accessed by using `v` or by using `!` from the visual mode.
+Panels can be accessed by using the `v` command from the prompt or by using `!` from the visual mode.
 
 ## Overview
 
@@ -27,16 +27,13 @@ Panels can be accessed by using `v` or by using `!` from the visual mode.
 | \      show the user-friendly hud
 | ?      show this help
 | .      seek to PC or entrypoint
-| *      show decompiler in the current panel
 | "      create a panel from the list and replace the current one
 | /      highlight the keyword
-| (      toggle snow
 | &      toggle cache
 | [1-9]  follow jmp/call identified by shortcut (like ;[1])
 | ' '    (space) toggle graph / panels
 | tab    go to the next panel
 | Enter  start Zoom mode
-| a      toggle auto update for decompiler
 | b      browse symbols, flags, configurations, classes, ...
 | c      toggle cursor
 | C      toggle color
@@ -57,7 +54,7 @@ Panels can be accessed by using `v` or by using `!` from the visual mode.
 | q      quit, or close a tab
 | Q      close all the tabs and quit
 | r      toggle callhints/jmphints/leahints
-| R      randomize color palette (ecr)
+| R      changes the theme or randomizes colors if scr.randpal option is true.
 | s/S    step in / step over
 | t/T    tab prompt / close a tab
 | u/U    undo / redo seek
@@ -87,14 +84,22 @@ Split panels can be resized from Window Mode, which is accessed with `w`.
 ## Window Mode Commands
 ```
 |Panels Window mode help:
+| :      run rizin command in prompt
+| ;      add/remove comment
+| "      create a panel from the list and replace the current one
 | ?      show this help
-| ??     show the user-friendly hud
+| |      split the current panel vertically
+| -      split the current panel horizontally
+| tab    go to the next panel
 | Enter  start Zoom mode
-| c      toggle cursor
+| d      define in the current address. Same as Vd
+| b      browse symbols, flags, configurations, classes, ...
 | hjkl   move around (left-down-up-right)
-| JK     resize panels vertically
-| HL     resize panels horizontally
-| q      quit Window mode
+| HJKL   resize panels vertically/horizontally
+| Q/q/w  quit Window mode
+| p/P    rotate panel layout
+| t/T    rotate related commands in a panel
+| X      close current panel
 ```
 
 ## Edit Values
@@ -106,8 +111,8 @@ the cursor by pressing `hjkl`, as usual. Then, hit `i`, just like the insert mod
 Visual Panels also offer tabs to quickly access multiple forms of information easily. Press `t` to enter Tab Mode.
 All the tabs numbers will be visible in the top right corner.
 
-By default, you will have one tab, and you can press `t` to create a new tab with the same panels and `T` to create
-a new panel from scratch.
+By default, you will have one tab, and you can press `t` to create a new tab and `T` to create
+a new tab with the current panel.
 
 For traversing through the tabs, you can type in the tab number while in Tab Mode.
 
@@ -118,15 +123,15 @@ You can save your custom layout of your visual panels either by picking the opti
 of the menu bar or by running:
 
 ```
-v= test
+vs test
 ```
 
 Where `test` is the name with which you'd like to save it.
 
-You can open a saved layout by passing the name as the parameter to `v`:
+You can open a saved layout by passing the name to `vl`:
 
 ```
-v test
+vl test
 ```
 
 More about that can be found under `v?`.

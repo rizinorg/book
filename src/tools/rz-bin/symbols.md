@@ -5,31 +5,21 @@ With rz-bin, the generated symbols list format is similar to the imports list. U
 ```
 $ rz-bin -s /usr/bin/ls | head
 [Symbols]
-nth paddr      vaddr      bind   type   size lib name                            
+nth      paddr      vaddr bind   type   size lib name                            
 ---------------------------------------------------------------------------------
-104 ---------- 0x00025280 GLOBAL OBJ    8        __progname
-105 ---------- 0x00025290 GLOBAL OBJ    4        optind
-107 ---------- 0x000252a8 WEAK   OBJ    8        program_invocation_name
-108 ---------- 0x000252a8 GLOBAL OBJ    8        __progname_full
-109 0x00024200 0x00025200 GLOBAL OBJ    8        obstack_alloc_failed_handler
-110 ---------- 0x000252c0 GLOBAL OBJ    8        stderr
-111 ---------- 0x00025280 WEAK   OBJ    8        program_invocation_short_name
+117 ---------- 0x00028280 GLOBAL OBJ       8     optarg
+118 ---------- 0x00028270 GLOBAL OBJ       4     optind
+119 ---------- 0x000293f0 GLOBAL OBJ       8     error_print_progname
+120 ---------- 0x00028260 WEAK   OBJ       8     program_invocation_short_name
+121 ---------- 0x00028288 WEAK   OBJ       8     program_invocation_name
+122 0x000281f8 0x000281f8 GLOBAL OBJ       8     obstack_alloc_failed_handler
+123 ---------- 0x00028268 GLOBAL OBJ       8     stdout
 ```
 
-With the `-sr` option rz-bin produces a rizin script instead. It can later be passed to the core to automatically
-flag all symbols and to define corresponding byte ranges as functions and data blocks.
+With the `-sj` option the symbols are printed as JSON, which is easier to process from a script.
 
 ```
-$ rz-bin -sr /usr/bin/ls | head
-fs symbols
-f sym.obstack_allocated_p 56 0x000150a0
-f sym.program_invocation_name 8 0x0021f600
-f sym.stderr 8 0x0021f620
-f sym.obstack_begin_1 21 0x00014f90
-f sym.program_invocation_name 8 0x0021f600
-f sym.obstack_alloc_failed_handler 8 0x0021f5c0
-f sym.optarg 8 0x0021f5f8
-f sym.stdout 8 0x0021f5e8
-f sym.program_invocation_short_name 8 0x0021f5e0
+$ rz-bin -sj /usr/bin/ls
+{"symbols":[{"name":"optarg","flagname":"obj.optarg","realname":"optarg","ordinal":117,"bind":"GLOBAL","size":8,"type":"OBJ","vaddr":164480,...
 ```
 

@@ -1,80 +1,130 @@
-## Rasign2
+## Rz-sign
 
-The `rz-sign` tool allows you to quickly create signature files. To create a SDB signature file named
-`libc_sigs2.sdb` for the `libc.so.6` binary, simply run:
+The `rz-sign` tool allows you to quickly create FLIRT signature files. To create a signature file named
+`libc_sigs.sig` for the `libc.so.6` binary, simply run:
 
 ```
-$ rz-sign -o libc_sigs2.sdb libc.so.6
+$ rz-sign -o libc_sigs.sig libc.so.6
+```
+
+The tool analyzes the binary and writes one signature for every function it discovers. The output format is chosen
+from the extension of the output file, which must be either `.sig` (the binary format) or `.pat` (the text
+format). For example, for a small `hello_world` binary:
+
+```
+$ rz-sign -o hello_world.sig hello_world
+rz-sign: written 8 signatures to hello_world.sig.
+[ ] Analyze all flags starting with sym. and entry0 (aa)
+[
 [x] Analyze all flags starting with sym. and entry0 (aa)
-generated zignatures: 2870
 ```
 
 The above is equivalent to:
 
 ```
-$ rizin libc.so.6
-[0x00024330]> aa # analyze the file finding functions
+$ rizin hello_world
+[0x00001090]> aa  # analyze the file finding functions
 [x] Analyze all flags starting with sym. and entry0 (aa)
-[0x00024330]> zg  # generate zignatures for discovered functions
-generated zignatures: 2870
-[0x00024330]> zos libc_sigs.sdb  # write zignatures to a file
+[0x00001090]> Fc hello_world.sig  # create the FLIRT file from the discovered functions
 ```
 
-The '-a' flag can be added to increase the amount of analysis performed. This will result in more functions discovered
-and more zignatures created.
+The `-a` flag can be added to increase the amount of analysis performed. This will result in more functions discovered
+and more signatures created. It can be given twice (`-aa`) to add one more level.
 
 ```
-$ rz-sign -a -o /tmp/libc_sigs2.sdb libc.so.6
+$ rz-sign -a -o hello_world.sig hello_world
+rz-sign: written 8 signatures to hello_world.sig.
+[ ] Analyze all flags starting with sym. and entry0 (aa)
+[
 [x] Analyze all flags starting with sym. and entry0 (aa)
-[x] Analyze function calls (aac)
-[x] Analyze len bytes of instructions for references (aar)
-[x] Check for objc references
-[x] Check for vtables
-[x] Type matching analysis for all functions (aaft)
+[ ] Analyze function calls
+[
+[x] Analyze function calls
+[ ] Analyze len bytes of instructions for references
+[
+[x] Analyze len bytes of instructions for references
+[ ] Analyze local variables and arguments
+[
+[x] Analyze local variables and arguments
+[ ] Type matching analysis for all functions
+[
+[x] Type matching analysis for all functions
+[ ] Propagate noreturn information
+[
 [x] Propagate noreturn information
+[ ] Check for classes
+[
+[x] Check for classes
+[ ] Integrate dwarf function information.
+[
+[x] Integrate dwarf function information.
+[ ] Recover global variables from symbols
+[
+[x] Recover global variables from symbols
+[ ] Resolve pointers to data sections
+[
+[x] Resolve pointers to data sections
+[ ] Mark data-referenced bytes outside functions
+[
+[x] Mark data-referenced bytes outside functions
 [x] Use -AA or aaaa to perform additional experimental analysis.
-generated zignatures: 2955
 ```
 
-### Output types
+### Dumping and converting signatures
 
-There are 3 different output methods. Using `-o` to create an SDB is shown above. The `-r` flag will print
-the discovered signatures to stdout as rizin commands.
-
-```
-$ rz-sign -r hello_world  |grep main
-[x] Analyze all flags starting with sym. and entry0 (aa)
-generated zignatures: 17
-za main b 554889e54883ec20488d051b010000488945e8488d0516010000488945f0488b45e84889c7e88cfeffff8945e0488b45f04889c7e87dfeffff8945e48b55e08b45e401d083c00148984889c7e875feffff488945f848837df800743e488b55e8488b45f84889d64889c7e827feffff488b55f0488b45f84889d64889c7e854feffff488b45f84889c7e818feffff488b45f84889c7e8ecfdffff90c9c3:ffffffffffffffffff000000000000ffffffffff000000000000ffffffffffffffffffffffff00000000ffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffff00ffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffff00000000ffffffffffffffff00000000ffffffffffffffff00000000ffffff
-za main g cc=2 nbbs=3 edges=3 ebbs=1 bbsum=157
-za main o 0x000007aa
-za main r sym.imp.strlen sym.imp.strlen sym.imp.malloc sym.imp.strcpy sym.imp.strcat sym.imp.puts sym.imp.free
-za main v b-24 b-16 b-32 b-28 b-8
-za main t func.main.ret=int func.main.args=3 func.main.arg.0="int,argc" func.main.arg.1="char **,argv" func.main.arg.2="char **,envp"
-za main h 44004dffff87483150d4f315ea8426b4d0c471ce4c56176c874513b24d0266b4
-```
-
-The `-j` flag will print results in JSON format.
+The `-d` flag parses a FLIRT file (`.sig` or `.pat`) and dumps its content.
 
 ```
-rz-sign -j hello_world
-[x] Analyze all flags starting with sym. and entry0 (aa)
-generated zignatures: 17
-[{"name":"main","bytes":"554889e54883ec20488d051b01000048894...
+$ rz-sign -d hello_world.sig
+SIG format
+Signature:    Built with rizin 0.10.0, 8 modules
+Version:      10
+Architecture: 0 (x86)
+48............48............48:
+ 29FE4889F048C1EE3F48C1F8034801C648:
+  0. 03 A4C0 0039 0000:register_tm_clones
+ 39F874..48............4885C074..FF:
+  0. 09 D088 0029 0000:deregister_tm_clones
+554889E54883EC40897DCC488975C048............488945D848..........:
+ 0. 00 0000 00AC 0000:main
+F30F1EFA:
+ 31ED4989D15E4889E24883E4F050544531C031C948............FF:
+  0. 00 0000 0026 0000:entry0
+ 4883EC0848:
+  83C408C3:
+   0. 00 0000 000D 0000:_fini
+  ............4885C074..FFD04883C408C3:
+   0. 00 0000 001B 0000:_init
+ 80............75..5548..............4889E574..48........:
+  0. 00 0000 0041 0000:__do_global_dtors_aux
+ E9:
+  0. 00 0000 0009 0000:entry.init0
 ```
+
+The `-c` flag converts a signature file into the other format, the output file goes first:
+
+```
+$ rz-sign -c hello_world.pat hello_world.sig
+rz-sign: hello_world.sig was converted to hello_world.pat.
+```
+
+The signatures can then be loaded in Rizin with `Fs`, see the chapter about signatures.
 
 See the help menu for more details:
 
 ```
-rz-sign -h
-Usage: rz-sign [options] [file]
- -a [-a]          add extra 'a' to analysis command
- -o sigs.sdb      add signatures to file, create if it does not exist
- -r               show output in rizin commands
- -j               show signatures in json
- -q               quiet mode
- -v               show version information
- -h               help menu
+$ rz-sign -h
+Usage: rz-sign [-aqv] [-e k=v] (-c pat sig | -o sig bin | -d sig)
+ -h                      Show this help
+ -a, -aa                 Add extra 'a' to analysis command (available only with -o option)
+ -e k=v                  Set an evaluable config variable (available only with -o option)
+ -c output.pat input.sig Parse a FLIRT signature and convert it to its other format
+ -o output.sig input.bin Perform an analysis on the binary and generate the FLIRT signature
+ -d flirt.sig            Parse a FLIRT signature and dump its content
+ -q                      Quiet mode
+ -v                      Show version information
 Examples:
-  rz-sign -o libc.sdb libc.so.6
+  rz-sign -d signature.sig
+  rz-sign -c new_signature.pat old_signature.sig
+  rz-sign -o libc.sig libc.so.6
 ```

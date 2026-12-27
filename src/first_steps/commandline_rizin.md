@@ -31,24 +31,24 @@ Appending `??` instead provides the help message for the single command (excludi
 [0x00000000]> e?
 Usage: e[?]   # List/get/set config evaluable vars
 | e <key>[=<val|?>] [<key>[=<val|?>] ...]] # Get/Set value of config variable <key>
-| el[j*qlJ] [<key>]  # List config variables with their descriptions
-| e-                 # Reset config variables
-| e! <key>           # Invert the boolean value of config variable <key>
-| ec[?]              # Set color for given key (prompt, offset, ...) (see ec?? for more details)
-| ee <key>           # Open editor to change the value of config variable <key>
-| er <key>           # Set config variable <key> as read-only
-| es [<key>]         # List all config variable spaces or sub-keys/sub-spaces if a <key> is provided
-| et <key>           # Show type of given config variable <key>
+| el[jqlJ] [<key>]       # List config variables with their descriptions
+| e-                     # Reset config variables
+| e! <key>               # Invert the boolean value of config variable <key>
+| ec[?]                  # Set color for given key (prompt, offset, ...)
+| ee <key>               # Open editor to change the value of config variable <key>
+| er <key>               # Set config variable <key> as read-only
+| es [<key>]             # List all config variable spaces or sub-keys/sub-spaces if a <key> is provided
+| et <key>               # Show type of given config variable <key>
+
+Detailed help for e <key>[=<val|?>] [<key>[=<val|?>] ...]] is provided by e??.
 [0x00000000]> e??
 Usage: e <key>[=<val|?>] [<key>[=<val|?>] ...]]   # Get/Set value of config variable <key>
 
 Examples:
-| e asm.bytes          # Show current value of config variable `asm.bytes`
-| e asm.bytes=true     # Set config variable `asm.bytes` to `true`
-| e search.in=?        # Show all possible values for config variable `search.in`
-| e search.in=??       # Show all possible values for config variable `search.in` together with description
+| e asm.bytes                     # Show current value of config variable `asm.bytes`
+| e asm.bytes=true                # Set config variable `asm.bytes` to `true`
+| e search.in=?                   # Show all possible values for config variable `search.in` together with description
 | e asm.bytes=true asm.offset=false # Set asm.bytes to true and asm.offset to false
-
 ```
 
 ### Shell command within rizin command line
@@ -59,9 +59,11 @@ The initial method involves using the `!` command. The syntax for this approach 
 
 ```bash
 [0x00000000]> !?
-Usage: ![!]   # Run given commands as in system(3) or shows command history
-| !<command> [<args1> <args2> ...]  # Runs given commands in system(3)
-| !!<command> [<args1> <args2> ...] # Runs a given commands in system(3) and pipes stdout to rizin
+Usage: ![!]   # Run command via system(3)
+| !<command> [<args1> <args2> ...]  # Run command via system(3) with raw output. Grepping via '~' automatically forces use of '!!' instead.
+| !!<command> [<args1> <args2> ...] # Run command via system(3) and pipe its stdout to rizin
+
+Detailed help for !<command> [<args1> <args2> ...] is provided by !??.
 # executes `ls /path/to/dir` within the shell of the operating system
 [0x00000000]> !ls /path/to/dir
 somefile
@@ -249,6 +251,4 @@ For example, `pd 5 @ 0x100000fce` to disassemble 5 instructions at address 0x100
 Most of the commands offer autocompletion support using `<TAB>` key, for example `s`eek or `f`lags commands.
 It offers autocompletion using all possible values, taking flag names in this case.
 Note that it is possible to see the history of the commands
-using the `!~...` command - it offers a visual mode to scroll through the rizin command history.
-
-To extend the autocompletion support to handle more commands or enable autocompletion to your own commands defined in core, I/O plugins you must use the `!!!` command.
+using the `H` command.

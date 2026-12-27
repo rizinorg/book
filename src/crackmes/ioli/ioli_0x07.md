@@ -5,14 +5,24 @@ Already onto the eighth crackme!
 ```shell
 $ rz-bin -z ./crackme0x07
 [Strings]
-nth paddr      vaddr      len size section type  string                    
----------------------------------------------------------------------------
-0   0x000007a8 0x080487a8 4   5    .rodata ascii LOLO
-1   0x000007ad 0x080487ad 20  21   .rodata ascii Password Incorrect!\n
-2   0x000007c5 0x080487c5 13  14   .rodata ascii Password OK!\n
-3   0x000007d3 0x080487d3 5   6    .rodata ascii wtf?\n
-4   0x000007d9 0x080487d9 24  25   .rodata ascii IOLI Crackme Level 0x07\n
-5   0x000007f2 0x080487f2 10  11   .rodata ascii Password: 
+     paddr      vaddr len size section type  string                    
+-----------------------------------------------------------------------
+0x00000285 0x08048285  14   15 .dynstr ascii __gmon_start__
+0x00000294 0x08048294   9   10 .dynstr ascii libc.so.6
+0x0000029e 0x0804829e   6    7 .dynstr ascii printf
+0x000002a5 0x080482a5   7    8 .dynstr ascii strncmp
+0x000002ad 0x080482ad   6    7 .dynstr ascii sscanf
+0x000002b4 0x080482b4   4    5 .dynstr ascii exit
+0x000002b9 0x080482b9  14   15 .dynstr ascii _IO_stdin_used
+0x000002c8 0x080482c8  17   18 .dynstr ascii __libc_start_main
+0x000002da 0x080482da   6    7 .dynstr ascii strlen
+0x000002e1 0x080482e1   9   10 .dynstr ascii GLIBC_2.0
+0x000007a8 0x080487a8   4    5 .rodata ascii LOLO
+0x000007ad 0x080487ad  20   21 .rodata ascii Password Incorrect!\n
+0x000007c5 0x080487c5  13   14 .rodata ascii Password OK!\n
+0x000007d3 0x080487d3   5    6 .rodata ascii wtf?\n
+0x000007d9 0x080487d9  24   25 .rodata ascii IOLI Crackme Level 0x07\n
+0x000007f2 0x080487f2  10   11 .rodata ascii Password: 
 ```
 
 Doing our routine strings check we see another new contender, wtf? Literally.
@@ -215,13 +225,14 @@ undefined4 fcn.080484b4(undefined4 placeholder_0, int32_t arg_8h)
 And this must be `dummy`... With an addition. Can you spot it? This is where that global variable that we saw earlier
 gets set! On the line containing `*(undefined4 *)0x804a02c = 1;`, more specifically.
 
-But before we continue let's see if there are any other references to or from this global variable.
+But before we continue let's see if there are any other references to or from this global variable. `afr` does not look for data references, so we run `aar` (analyze xrefs) first.
 
 ```
+[0x08048400]> aar
 [0x08048400]> axf @ 0x804a02c
 [0x08048400]> axt @ 0x804a02c
-dummy 0x8048505 [DATA] mov dword [0x804a02c], 1
-parell 0x804858f [DATA] cmp dword [0x804a02c], 1
+dummy 0x8048505 [DATA] mov dword [0x804a02c], 0x01
+parell 0x804858f [DATA] cmp dword [0x804a02c], 0x01
 ```
 
 It doesn't appear to be the case, so let's go back to `check`.

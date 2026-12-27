@@ -5,8 +5,8 @@ attaching and controlling processes. The complete list of IO plugins can be view
 Those that have "d" in the first column ("rwd") support debugging. For example:
 
 ```
-r_d  debug       Debug a program or pid. dbg:///bin/ls, dbg://1388 (LGPL3)
-rwd  gdb         Attach to gdbserver, 'qemu -s', gdb://localhost:1234 (LGPL3)
+r_d  debug    Attach to native debugger instance (LGPL3) dbg://,pidof://,waitfor:// v0.2.0 pancake
+rwd  gdb      Attach to gdbserver instance (LGPL3) gdb://
 ```
 
 There are different backends for many target architectures and operating systems, e.g., GNU/Linux, Windows, macOS,
@@ -18,13 +18,13 @@ read and interpreted as code or data structures.
 Communication between Rizin and the debugger IO layer is wrapped into `system()` calls, which accept a string
 as an argument, and executes it as a command. An answer is then buffered in the output console, its contents
 can be additionally processed by a script. Access to the IO system is achieved with `R!`. Most IO plugins provide
-help with `R!?` or `R!help`. For example:
+help with `R! help` (some of them, like the gdb one, also accept `R! ?`). For example:
 
 ```
 $ rizin -d /bin/ls
 ...
 [0x7fc15afa3cc0]> R! help
-Usage: R! cmd args
+Usage: R! <cmd> [args]
  R! ptrace   - use ptrace io
  R! mem      - use /proc/pid/mem io if possible
  R! pid      - show targeted pid
@@ -50,7 +50,7 @@ Usage: d<?>   # Debugger commands
 | do<rec>         # Debug (re)open commands
 | ds[?]           # Debug step commands
 | dt[?]           # Trace commands
-| di[j*q]         # Debug information
+| di[jq]          # Debug information
 | dk[lnNo]        # Debug signals management
 | dl[l]           # Debug handler
 | dm[?]           # Memory map commands

@@ -15,23 +15,23 @@ The debugger commands are accessible under the `d` command.
 ```bash
 [0xb7f0c8c0]> d?
 Usage: d<?>   # Debugger commands
-| db[?]           # Breakpoints commands (see db?? for more details)
-| dc[?]           # Continue execution (see dc?? for more details)
-| dd[-lsdrw]      # Debug file descriptors commands (see dd?? for more details)
-| de[lcs?]        # Manage ESIL watchpoints (see de?? for more details)
+| db[?]           # Breakpoints commands
+| dc[?]           # Continue execution
+| dd[-lsdrw]      # Debug file descriptors commands
+| de[lcs?]        # Manage ESIL watchpoints
 | dg [<filename>] # Generate core dump file
 | do<rec>         # Debug (re)open commands
-| ds[?]           # Debug step commands (see ds?? for more details)
-| dt[?]           # Trace commands (see dt?? for more details)
-| di[j*q]         # Debug information
-| dk[lnNo]        # Debug signals management (see dk?? for more details)
-| dl[l]           # Debug handler (see dl?? for more details)
-| dm[?]           # Memory map commands (see dm?? for more details)
-| dp[?]           # List or attach to process or thread (see dp?? for more details)
-| dr[?]           # CPU Registers (see dr?? for more details)
+| ds[?]           # Debug step commands
+| dt[?]           # Trace commands
+| di[jq]          # Debug information
+| dk[lnNo]        # Debug signals management
+| dl[l]           # Debug handler
+| dm[?]           # Memory map commands
+| dp[?]           # List or attach to process or thread
+| dr[?]           # CPU Registers
 | dw [<pid>]      # Block prompt until <pid> dies
-| dW[i]           # Windows process commands (see dW?? for more details)
-| dx[aers]        # Code injection commands (see dx?? for more details)
+| dW[i]           # Windows process commands
+| dx[aers]        # Code injection commands
 ```
 
 When Rizin is in debugger mode, it forks and loads the debuggee `ls` program into memory.
@@ -57,9 +57,9 @@ Here is a list of the most common commands used with the debugger:
 [0xb7f0c8c0]> db- @ 0x8048920 # remove a breakpoint
 [0xb7f0c8c0]> dc              # continue process execution
 [0xb7f0c8c0]> dcs             # continue until syscall
-[0xb7f0c8c0]> dd              # manipulate file descriptors
+[0xb7f0c8c0]> ddl             # list file descriptors
 [0xb7f0c8c0]> dm              # show process maps
-[0xb7f0c8c0]> dmp A S rwx     # change permissions of page at A and size S
+[0xb7f0c8c0]> dmp rwx S @ A    # change permissions of page at A and size S
 [0xb7f0c8c0]> dr eax=33       # set register value. eax = 33
 ```
 

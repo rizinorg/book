@@ -25,21 +25,21 @@ $ rz-gg -a x86 -b32 helloworld.c
 e900000000488d3516000000bf01000000b80400000248c7c20d0000000f0531c0c348656c6c6f20576f726c640a00
 
 $ rz-asm -a x86 -b 32 -D e900000000488d3516000000bf01000000b80400000248c7c20d0000000f0531c0c348656c6c6f20576f726c640a00
-0x00000000   5               e900000000  jmp 5
+0x00000000   5               e900000000  jmp 0x5
 0x00000005   1                       48  dec eax
-0x00000006   6             8d3516000000  lea esi, [0x16]
-0x0000000c   5               bf01000000  mov edi, 1
+0x00000006   6             8d3516000000  lea esi, dword [0x16]
+0x0000000c   5               bf01000000  mov edi, 0x01
 0x00000011   5               b804000002  mov eax, 0x2000004
 0x00000016   1                       48  dec eax
-0x00000017   6             c7c20d000000  mov edx, 0xd
+0x00000017   6             c7c20d000000  mov edx, 0x0d
 0x0000001d   2                     0f05  syscall
 0x0000001f   2                     31c0  xor eax, eax
 0x00000021   1                       c3  ret
 0x00000022   1                       48  dec eax
-0x00000023   2                     656c  insb byte es:[edi], dx
-0x00000025   1                       6c  insb byte es:[edi], dx
-0x00000026   1                       6f  outsd dx, dword [esi]
-0x00000027   3                   20576f  and byte [edi + 0x6f], dl
+0x00000023   2                     656c  insb
+0x00000025   1                       6c  insb
+0x00000026   1                       6f  outsd
+0x00000027   3                   20576f  and byte [edi+0x6f], dl
 0x0000002a   2                     726c  jb 0x98
 0x0000002c   3                   640a00  or al, byte fs:[eax]
 ```
@@ -56,25 +56,14 @@ main@global() {
 
 $ rz-gg -a x86 -b 64 hello.r
 48c7c00200000050488b3c2448c7c0010000000f054883c408c3
-0x00000000   1                       48  dec eax
-0x00000001   6             c7c002000000  mov eax, 2
-0x00000007   1                       50  push eax
-0x00000008   1                       48  dec eax
-0x00000009   3                   8b3c24  mov edi, dword [esp]
-0x0000000c   1                       48  dec eax
-0x0000000d   6             c7c001000000  mov eax, 1
-0x00000013   2                     0f05  syscall
-0x00000015   1                       48  dec eax
-0x00000016   3                   83c408  add esp, 8
-0x00000019   1                       c3  ret
 
 $ rz-asm -a x86 -b 64 -D 48c7c00200000050488b3c2448c7c0010000000f054883c408c3
-0x00000000   7           48c7c002000000  mov rax, 2
+0x00000000   7           48c7c002000000  mov rax, 0x02
 0x00000007   1                       50  push rax
 0x00000008   4                 488b3c24  mov rdi, qword [rsp]
-0x0000000c   7           48c7c001000000  mov rax, 1
+0x0000000c   7           48c7c001000000  mov rax, 0x01
 0x00000013   2                     0f05  syscall
-0x00000015   4                 4883c408  add rsp, 8
+0x00000015   4                 4883c408  add rsp, 0x08
 0x00000019   1                       c3  ret
 ```
 
@@ -99,22 +88,25 @@ $ rz-asm -a arm -b 32 -D 00482de90200a0e30c008de508109de50170a0e3000000ef0088bde
 You can create tiny binaries for your code using the `-F` flag in rz-gg,
 or the `-C` in rz-bin.
 
-```c
+```
 $ cat helloworld.r
-int main() {
-	write(1, "Hello World\n", 13);
-	return 0;
+write@syscall(1);
+exit@syscall(60);
+
+main@global(0,16) {
+	write(1, "Hello World\n", 12);
+	exit(0);
 }
 
-$ rz-gg -O -F helloworld.c
+$ rz-gg -a x86 -b 64 -O -F helloworld.r
 
 $ ./helloworld
 Hello World
 
 $ wc -c < helloworld
-259
+253
 ```
-We can see that the size of the binary is just 259 bytes.
+We can see that the size of the binary is just 253 bytes.
 
 ## Output format
 
@@ -122,12 +114,12 @@ You can change the output format using the `-f` flag. Here's an example of
 changing it to python:
 
 ```
-$ rz-gg -O -F -f python helloworld.r
+$ rz-gg -a x86 -b 64 -O -F -f python helloworld.r
 
-$ xxd helloworld | head -n 3
-00000000: 696d 706f 7274 2073 7472 7563 740a 6275  import struct.bu
-00000010: 6620 3d20 7374 7275 6374 2e70 6163 6b20  f = struct.pack
-00000020: 2822 3133 3942 222c 202a 5b0a 3078 3535  ("139B", *[.0x55
+$ head -n 3 helloworld
+byteArray = b'\x55\x48\x89\xe5\x48\x83\xec\x20\x48\xc7\xc0\x0c\x00\x00\x00\x50'
+byteArray += b'\xc7\x45\x20\x48\x65\x6c\x6c\xc7\x45\x24\x6f\x20\x57\x6f\xc7\x45'
+byteArray += b'\x28\x72\x6c\x64\x0a\xc7\x45\x2c\x00\x00\x00\x00\xc7\x45\x30\x00'
 ```
 
 You can set the output format to C, PE, ELF, Mach-O, raw, python or javascript.

@@ -1,8 +1,8 @@
 ## Write a debugger plugin
 
-* Adding the debugger registers profile into the shlr/gdb/src/core.c
-* Adding the registers profile and architecture support in the librz/debug/p/debug_native.c and librz/debug/p/debug_gdb.c
-* Add the code to apply the profiles into the function `rz_debug_gdb_attach(RzDebug *dbg, int pid)`
+* Adding the debugger registers profile into a header in `subprojects/rzgdb/include/reg/` (for example `arm64.h`) and selecting it in the function `gdbr_get_reg_profile()` in `subprojects/rzgdb/src/libgdbr.c`
+* Adding the registers profile and architecture support in the native debugger sources `librz/debug/p/native/` (for example `linux_x86_64.c` or `linux_arm64.c`, which define `rz_debug_plugin_native`) and in `librz/debug/p/debug_gdb.c`
+* Add the code to apply the profiles into the function `rz_debug_gdb_attach(RzDebug *dbg, int pid)` (it calls `gdbr_set_architecture()`, which applies the profile)
 
 If you want to add support for the gdb, you can see the register profile in the active gdb session using command
 `maint print registers`.
@@ -27,6 +27,10 @@ Some commits related to "Implementing a new architecture"
 * TMS320: https://github.com/rizinorg/rizin/pull/596
 
 ## Implementing a new pseudo architecture
+
+A pseudo syntax plugin (`RzParsePlugin`, enabled with `e asm.pseudo=true`) lives in `librz/arch/p/parse/parse_<arch>_pseudo.c`
+(for example `parse_avr_pseudo.c`) and is included by the architecture plugin file, which then uses the macro
+`RZ_ARCH_WITH_PARSE_PLUGIN_DEFINE_DEPRECATED(<arch>)`.
 
 This is a simple plugin for z80 that you may use as example:
 

@@ -6,30 +6,34 @@ basic blocks, opcode data, jump targets, cross-references, and much more.
 These operations are handled by the `a` (analyze) command family:
 
 ```
-[0x00001100]> a?
-Usage: a  [abdefFghoprxstc] [...]
-| a*                 same as afl*;ah*;ax*
-| aa[?]              analyze all (fcns + bbs) (aa0 to avoid sub renaming)
-| a8 [hexpairs]      analyze bytes
-| ab[?] [addr]       analyze block
-| ad[?]              analyze data trampoline (wip)
-| ad [from] [to]     analyze data pointers to (from-to)
-| ae[?] [expr]       analyze opcode eval expression (see ao)
-| af[?]              analyze Functions
-| aF                 same as above, but using analysis.depth=1
-| ag[?] [options]    draw graphs in various formats
-| ah[?]              analysis hints (force opcode size, ...)
-| ai [addr]          address information (show perms, stack, heap, ...)
-| aj                 same as a* but in json (aflj)
-| aL                 list all asm/analysis plugins (e asm.arch=?)
-| an [name] [@addr]  show/rename/create whatever flag/function is used at addr
-| ao[?] [len]        analyze Opcodes (or emulate it)
-| aO[?] [len]        Analyze N instructions in M bytes
-| ap                 find prelude for current offset
-| ar[?]              like 'dr' but for the esil vm. (registers)
-| as[?] [num]        analyze syscall using dbg.reg
-| av[?] [.]          show vtables
-| ax[?]              manage refs/xrefs (see also afx?)
+[0x00001090]> a?
+Usage: a<?>   # Analysis commands
+| aa[?]                  # Analysis commands
+| ad[jfkt?]              # Analyze data
+| af[?]                  # Analyze Functions commands
+| aF                     # Analyze function non-recursively
+| aeC <args1> <args2> ... # appcall in esil
+| aec[bscu?]             # continue until ^C
+| aei[-pm]               # ESIL VM state
+| aes[pbosu?]            # ESIL emulated debugger step
+| aets<+->               # ESIL Trace session
+| aez<isv?>              # RzIL Emulation
+| ag<?>                  # Analysis graph commands
+| ar[?]                  # Emulation Registers
+| ai[ji]                 # analysis/address information/imports
+| av[jDgrx?]             # C++ vtables and RTTI
+| ax[?]                  # Cross references (xrefs)
+| ah<?>                  # Analysis hints
+| ac[?]                  # Classes
+| a8[j] <hexpairs>       # Analyze bytes
+| aO[jeds]               # Analyze next block as instructions
+| ao[?]                  # Analyze N instructions
+| an[j] [<name>]         # Show/rename/create whatever flag/function is used at addr
+| ab<ilt>                # Basic blocks
+| as[lcnr?]              # Syscalls
+| aL[jc]                 # List all asm/analysis plugins (e asm.arch=?)
+| ae[?]                  # ESIL analysis commands
+| aI<fa>                 # Experimental RzIL based analysis
 ```
 
 In fact, `a` namespace is one of the biggest in rizin tool and allows to control

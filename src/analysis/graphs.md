@@ -8,7 +8,7 @@ Representing basic block edges, function calls, string references as graphs show
 Rizin supports various types of graph available through commands starting with `ag`:
 
 ```
-[0x00005000]> ag?
+[0x00001090]> ag?
 Usage: ag<?>   # Analysis graph commands
 | aga <format>=ascii      # Data reference graph
 | agA <format>=ascii      # Global data references graph
@@ -68,9 +68,9 @@ Prints the dot source code representing the graph, which can be interpreted by p
 
 Prints a JSON string representing the graph.
 
-- In the case of the `f` format (basic blocks of function), it will have detailed information about the function and
-  will also contain the disassembly of the function (use `J` format for the formatted disassembly).
-- In all other cases, it will only have basic information about the nodes of the graph (id, title, body, and edges).
+- In the case of the `agf` graph (basic blocks of function), each node contains the disassembly of its basic block in
+  the `body` field (the `json_disasm` format prints the same output as `json`).
+- In all other cases, it will only have basic information about the nodes of the graph (id, title, offset, and edges).
 
 ### Graph Modelling Language (e.g. `agf gml`)
 
@@ -81,13 +81,13 @@ Prints the GML source code representing the graph, which can be interpreted by p
 
 Prints key-value strings representing the graph that was stored by sdb (Rizin's string database).
 
-### Rizin custom graph commands (e.g. `agg`)
+### Rizin custom graph commands (e.g. `agg cmd`)
 
 Prints rizin commands that would recreate the desired graph. The commands to construct the graph are
 `agn [title] [body]` to add a node and `age [title1] [title2]` to add an edge.
 The `[body]` field can be expressed in base64 to include special formatting (such as newlines).
 
-To easily execute the printed commands, it is possible to prepend a dot to the command (`.agg`).
+To easily execute the printed commands, it is possible to prepend a dot to the command (`.agg cmd`).
 
 ### Web / image	(e.g. `agw`)
 

@@ -15,16 +15,14 @@ So after recording, you can try single step back:
 ```
 [0x004028a0]> 2dso
 [0x004028a0]> dr rip
-0x004028ae
+rip = 0x00000000004028ae
 [0x004028a0]> dsb
-continue until 0x004028a2
-hit breakpoint at: 4028a2
 [0x004028a0]> dr rip
-0x004028a2
+rip = 0x00000000004028a2
 ```
 
-When you run `dsb`, reverse debugger restore previous recorded state and execute program from it
-until desired point.
+When you run `dsb`, reverse debugger restores the recorded state of the previous instruction
+(`dsb <num>` goes back `<num>` instructions).
 
 Or you can also try to continue back:
 
@@ -32,60 +30,53 @@ Or you can also try to continue back:
 [0x004028a0]> db @ 0x004028a2
 [0x004028a0]> 10dso
 [0x004028a0]> dr rip
-0x004028b9
+rip = 0x00000000004028b9
 [0x004028a0]> dcb
 [0x004028a0]> dr rip
-0x004028a2
+rip = 0x00000000004028a2
 ```
 
 `dcb` seeks program counter until hit the latest breakpoint.
-So once set a breakpoint, you can back to it any time.
+So once set a breakpoint, you can back to it any time. When it finds the breakpoint, it prints
+`hit breakpoint at: <address> cnum: <n>` (on stderr), where `<n>` is the number of the recorded state.
 
-You can see current recorded program states using `dts`:
-
-```
-[0x004028a0]> dts
-session: 0   at:0x004028a0   ""
-session: 1   at:0x004028c2   ""
-```
+Use `dts-` to stop the recording and discard the recorded states, and `dtsm` to list the hash of every
+readable and writable memory map of the process.
 
 NOTE: Program records can be saved at any moments. These are diff style format
 that save only different memory area from previous. It saves memory space rather
 than entire dump.
 
-You can leave notes for each records to keep in your mind.
 `dsb` and `dcb` commands restore the program state from latest record if there are
 many records.
 
 Program records can be exported to file and of course imported it.
-Export/Import records to/from file:
+Export/Import records to/from a directory, which has to exist already (`session.sdb` and one `.sdb` file for
+each of the `registers`, `memory` and `checkpoints` namespaces are written into it):
 
 ```
 [0x004028c2]> dtst records_for_test
-Session saved in records_for_test.session and dump in records_for_test.dump
 [0x004028c2]> dtsf records_for_test
-session: 0, 0x4028a0 diffs: 0
-session: 1, 0x4028c2 diffs: 0
 ```
 
 Moreover, you can do reverse debugging in ESIL mode.
 In ESIL mode, program state can be managed by `aets` commands.
 
 ```
-[0x00404870]> aets+
+[0x00001090]> aets+
 ```
 
-And step back by `aesb`:
+And step back by `aesb` (the emulation has to be initialized first, e.g. with `aei` and `aeim`):
 
 ```
-[0x00404870]> aer rip
-0x00404870
-[0x00404870]> 5aeso
-[0x00404870]> aer rip
-0x0040487d
-[0x00404870]> aesb
-[0x00404870]> aer rip
-0x00404879
+[0x00001090]> ar rip
+rip = 0x0000000000001090
+[0x00001090]> 5aeso
+[0x00001090]> ar rip
+rip = 0x000000000000109d
+[0x00001090]> aesb
+[0x00001090]> ar rip
+rip = 0x000000000000109a
 ```
 
 In addition to the native reverse debugging capabilities in Rizin, it's also possible to

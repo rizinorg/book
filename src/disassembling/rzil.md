@@ -99,15 +99,14 @@ $ rz-asm -Ie -a ppc 7c0802a6
 
 ## Emulation
 
-Rizin enables instruction emulation by leveraging RzIL. The emulation can be used to record changes within the VM, like read and writes of registers and memory locations (`e io.buffers=true` is required for memory ops). The emulation is controlled via the `aez` commands.
+Rizin enables instruction emulation by leveraging RzIL. The emulation can be used to record changes within the VM, like read and writes of registers and memory locations (`e io.cache=true` is required for memory writes). The emulation is controlled via the `aez` commands.
 
 ```bash
 [0x00000000]> aez?
 Usage: aez<isv?>   # RzIL Emulation
 | aezi                     # Initialize the RzIL Virtual Machine at the current offset
 | aezs [<n_times>]         # Step N instructions within the RzIL Virtual Machine
-| aezse[j] [<n_times>]     # Step N instructions within the RzIL VM and output VM changes (read &
-                             write)
+| aezse[j] [<n_times>]     # Step N instructions within the RzIL VM and output VM changes (read & write)
 | aezsu <address>          # Step until PC equals given address
 | aezsue <address>         # Step until PC equals given address and output VM changes (read & write)
 | aezv[jqt] [<var_name> [<number>]] # Print or modify the current status of the RzIL Virtual Machine
@@ -116,7 +115,7 @@ Usage: aez<isv?>   # RzIL Emulation
 Supported architectures can be inspected via the `La` command. If the architecture has an `I`, as in the example below, it supports RzIL.
 
 ```bash
-_dAeI 32 64      ppc         BSD     Capstone PowerPC disassembler
+_dAeI 32 64      ppc         BSD     PowerPC Capstone-based disassembler (by pancake)
 ```
 
 Here is an example of emulation of a PowerPC binary printing a string via *printf*.

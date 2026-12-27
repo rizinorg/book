@@ -7,7 +7,7 @@ We can also use `rz-diff` to check for string differences.
 ```
 $ rz-diff -t strings crackme0x08 crackme0x09
 --- crackme0x08
-+++ ./crackme0x09
++++ crackme0x09
 @@ -1,4 +1,4 @@
 -IOLI Crackme Level 0x08
 
@@ -15,37 +15,37 @@ $ rz-diff -t strings crackme0x08 crackme0x09
 
  Password Incorrect!
 
- Password OK!
-
- Password: 
+ __libc_start_main
+ _IO_stdin_used
 ```
 
 The only change is the version info (from 0x08 to 0x09). So let's check for functions.
 
 ```
 $ rz-diff -t functions crackme0x08 ./crackme0x09
-.--------------------------------------------------------------------------------------------------------------------------.
-| name0                      | size0 | addr0      | type     | similarity | addr1      | size1 | name1                     |
-)--------------------------------------------------------------------------------------------------------------------------(
-| sym._init                  | 23    | 0x08048360 | PARTIAL  | 0.826087   | 0x08048388 | 23    | fcn.08048388              |
-| sym.imp.__libc_start_main  | 6     | 0x08048388 | COMPLETE | 1.000000   | 0x080483b0 | 6     | sym.imp.__libc_start_main |
-| sym.imp.scanf              | 6     | 0x08048398 | COMPLETE | 1.000000   | 0x080483c0 | 6     | sym.imp.scanf             |
-| sym.imp.strlen             | 6     | 0x080483a8 | COMPLETE | 1.000000   | 0x080483d0 | 6     | sym.imp.strlen            |
-| sym.imp.printf             | 6     | 0x080483b8 | COMPLETE | 1.000000   | 0x080483e0 | 6     | sym.imp.printf            |
-| sym.imp.sscanf             | 6     | 0x080483c8 | COMPLETE | 1.000000   | 0x080483f0 | 6     | sym.imp.sscanf            |
-| sym.imp.strncmp            | 6     | 0x080483d8 | COMPLETE | 1.000000   | 0x08048400 | 6     | sym.imp.strncmp           |
-| sym.imp.exit               | 6     | 0x080483e8 | COMPLETE | 1.000000   | 0x08048410 | 6     | sym.imp.exit              |
-| fcn.08048424               | 33    | 0x08048424 | PARTIAL  | 0.939394   | 0x08048444 | 33    | fcn.08048444              |
-| sym.__do_global_dtors_aux  | 47    | 0x08048450 | COMPLETE | 1.000000   | 0x08048470 | 47    | fcn.08048470              |
-| sym.frame_dummy            | 50    | 0x08048480 | PARTIAL  | 0.940000   | 0x080484a0 | 50    | fcn.080484a0              |
-| sym.dummy                  | 112   | 0x080484b4 | PARTIAL  | 0.554745   | 0x080484d4 | 137   | fcn.080484d4              |
-| sym.che                    | 30    | 0x08048524 | UNLIKE   | 0.4773     | 0x0804855d | 44    | fcn.0804855d              |
-| sym.parell                 | 119   | 0x08048542 | PARTIAL  | 0.581560   | 0x08048589 | 141   | fcn.08048589              |
-| sym.check                  | 118   | 0x080485b9 | PARTIAL  | 0.689394   | 0x08048616 | 132   | fcn.08048616              |
-| sym.__i686.get_pc_thunk.bx | 4     | 0x08048755 | COMPLETE | 1.000000   | 0x08048766 | 4     | fcn.08048766              |
-| sym.__do_global_ctors_aux  | 35    | 0x08048760 | PARTIAL  | 0.942857   | 0x080487f0 | 35    | fcn.080487f0              |
-| fcn.0804878d               | 17    | 0x0804878d | PARTIAL  | 0.823529   | 0x0804881d | 17    | fcn.0804881d              |
-`--------------------------------------------------------------------------------------------------------------------------'
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ name0                      │ size0 │      addr0 │ type     │ similarity │      addr1 │ size1 │ name1                     │
+│──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────│
+│ sym._init                  │    23 │ 0x08048360 │ PARTIAL  │ 0.826087   │ 0x08048388 │    23 │ fcn.08048388              │
+│ sym.imp.__libc_start_main  │     6 │ 0x08048388 │ COMPLETE │ 1.000000   │ 0x080483b0 │     6 │ sym.imp.__libc_start_main │
+│ sym.imp.scanf              │     6 │ 0x08048398 │ COMPLETE │ 1.000000   │ 0x080483c0 │     6 │ sym.imp.scanf             │
+│ sym.imp.strlen             │     6 │ 0x080483a8 │ COMPLETE │ 1.000000   │ 0x080483d0 │     6 │ sym.imp.strlen            │
+│ sym.imp.printf             │     6 │ 0x080483b8 │ COMPLETE │ 1.000000   │ 0x080483e0 │     6 │ sym.imp.printf            │
+│ sym.imp.sscanf             │     6 │ 0x080483c8 │ COMPLETE │ 1.000000   │ 0x080483f0 │     6 │ sym.imp.sscanf            │
+│ sym.imp.strncmp            │     6 │ 0x080483d8 │ COMPLETE │ 1.000000   │ 0x08048400 │     6 │ sym.imp.strncmp           │
+│ sym.imp.exit               │     6 │ 0x080483e8 │ COMPLETE │ 1.000000   │ 0x08048410 │     6 │ sym.imp.exit              │
+│ fcn.08048424               │    33 │ 0x08048424 │ PARTIAL  │ 0.939394   │ 0x08048444 │    33 │ fcn.08048444              │
+│ sym.__do_global_dtors_aux  │    47 │ 0x08048450 │ COMPLETE │ 1.000000   │ 0x08048470 │    47 │ fcn.08048470              │
+│ sym.frame_dummy            │    50 │ 0x08048480 │ PARTIAL  │ 0.940000   │ 0x080484a0 │    50 │ fcn.080484a0              │
+│ sym.dummy                  │   112 │ 0x080484b4 │ PARTIAL  │ 0.554745   │ 0x080484d4 │   137 │ fcn.080484d4              │
+│ sym.parell                 │   119 │ 0x08048542 │ PARTIAL  │ 0.581560   │ 0x08048589 │   141 │ fcn.08048589              │
+│ sym.check                  │   118 │ 0x080485b9 │ PARTIAL  │ 0.689394   │ 0x08048616 │   132 │ fcn.08048616              │
+│ sym.__i686.get_pc_thunk.bx │     4 │ 0x08048755 │ COMPLETE │ 1.000000   │ 0x08048766 │     4 │ fcn.08048766              │
+│ sym.__do_global_ctors_aux  │    35 │ 0x08048760 │ PARTIAL  │ 0.942857   │ 0x080487f0 │    35 │ fcn.080487f0              │
+│ fcn.0804878d               │    17 │ 0x0804878d │ PARTIAL  │ 0.823529   │ 0x0804881d │    17 │ fcn.0804881d              │
+│ sym.che                    │    30 │ 0x08048524 │ UNLIKE   │ 0.000000   │ ---------- │     0 │                           │
+│                            │     0 │ ---------- │ UNLIKE   │ 0.000000   │ 0x0804855d │    44 │ fcn.0804855d              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 We can see that a few functions have been changed. So let's check it out! We can also see that this
@@ -100,20 +100,20 @@ To compute the addresses we can use ESIL. But we need to initialize it first.
 [0x080486ee]> aeim
 ```
 
-Now we can step through the function, and all pointer arithmetic will be simulated! Open the interactive view
-with `v`, and then we can step through using the `s` key to step in and `S` to step over (this also works
-when using the debugger).
+Now we can step through the function with the `aes` command, and all pointer arithmetic will be simulated!
+First we step up to the call that gets the program counter (`sym.__i686.get_pc_thunk.bx`) and step over it with `aeso`
+(the `s` and `S` keys of Visual mode do not help here: they step the debugger, or the RzIL VM when there is no debugger,
+not the ESIL VM initialized above). Then we step until we hit the call to `printf()`.
 
 ```bash
-[0x080486ee]> v
-# opens visual mode
-# step through by pressing Shift+S until we hit the instruction
-# call instruction to printf()
+[0x080486ee]> aes 5
+[0x080486ee]> aeso
+[0x080486ee]> aes 10
+[0x080486ee]> ar eip
+eip = 0x08048722
 ```
 
-Having landed at the call to `printf` we can now look at what the address in `eax` points to. Exit
-visual mode by pressing `q`.
-
+Having landed at the call to `printf` we can now look at what the address in `eax` points to.
 
 ```bash
 [0x080486ee]> ar eax
@@ -123,13 +123,15 @@ IOLI Crackme Level 0x09
 ```
 
 We can add this as a comment if we want. This way we don't have to keep doing this ESIL simulation if we forget
-what particular string was printed here.
+what particular string was printed here. The `.arf` command (re)creates the register flags, so that `eip` points to the
+current emulated instruction.
 
 ```bash
-[0x080486ef]> CC "IOLI Crackme Level 0x09" @ eip
-[0x080486ef]> pd 1 @ eip
-│           ;-- eip:
-│           0x08048722      call  sym.imp.printf                       ; sym.imp.printf ; IOLI Crackme Level 0x09 ; int printf(const char *format)
+[0x080486ee]> .arf
+[0x080486ee]> CC "IOLI Crackme Level 0x09" @ eip
+[0x080486ee]> pd 1 @ eip
+|           ;-- eip:
+|           0x08048722      call  sym.imp.printf                       ; IOLI Crackme Level 0x09 ; int printf(const char *format)
 ```
 
 Perfect! Onto the next string. We can skip the call to `printf` with the `aess` command, and then perform two steps using

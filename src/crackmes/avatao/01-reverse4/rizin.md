@@ -33,33 +33,28 @@ extensively! E.g.:
 
 ```
 [0x00000000]> ?
-Usage: [.][times][cmd][~grep][@[@iter]addr!size][|>pipe] ; ...
-Append '?' to any char command to get detailed help
-Prefix with number to repeat command N times (f.ex: 3x)
-|%var =valueAlias for 'env' command
-| *off[=[0x]value]     Pointer read/write data/values (see ?v, wx, wv)
-| (macro arg0 arg1)    Manage scripting macros
-| .[-|(m)|f|!sh|cmd]   Define macro or load rizin, cparse or rlang file
-| = [cmd]              Run this command via rap://
-| /                    Search for bytes, regexps, patterns, ..
-| ! [cmd]              Run given command as in system(3)
-| # [algo] [len]       Calculate hash checksum of current block
-| #!lang [..]          Hashbang to run an rlang script
-| a                    Perform analysis of code
-| b                    Get or change block size
+Usage: [.][times][cmd][~grep][@[@iter]addr][|>pipe] ; ...
+| ![!]                     # Run command via system(3)
+| #!<interpreter-name> [<arg1> <arg2> ...] # Run interpreter
+| $[*?]                    # Alias commands and strings
+| %[?]                     # Math commands
+| &[jt=b-&?]               # Manage tasks
+| ([-?]                    # Manage scripting macros
+| *<addr>[=<expr>|<hexstring>] # Pointer read/write data/values
+| .[ .-*(?]                # Interpret commands
 
 ...
 
 [0x00000000]> a?
-|Usage: a[abdefFghoprxstc] [...]
-| ab [hexpairs]     analyze bytes
-| aa                analyze all (fcns + bbs) (aa0 to avoid sub renaming)
-| ac [cycles]       analyze which op could be executed in [cycles]
-| ad                analyze data trampoline (wip)
-| ad [from] [to]    analyze data pointers to (from-to)
-| ae [expr]         analyze opcode eval expression (see ao)
-| af[rnbcsl?+-*]    analyze Functions
-| aF                same as above, but using analysis.depth=1
+Usage: a<?>   # Analysis commands
+| aa[?]                  # Analysis commands
+| ad[jfkt?]              # Analyze data
+| af[?]                  # Analyze Functions commands
+| aF                     # Analyze function non-recursively
+| aeC <args1> <args2> ... # appcall in esil
+| aec[bscu?]             # continue until ^C
+| aei[-pm]               # ESIL VM state
+| aes[pbosu?]            # ESIL emulated debugger step
 
 ...
 ```

@@ -208,6 +208,10 @@ book:
         chapters:
           - src/refcard/intro.md
 
+      - part: "Appendix"
+        chapters:
+          - src/appendix/binaries.md
+
       - part: "Acknowledgments"
         chapters:
           - src/acknowledgments/credits.md

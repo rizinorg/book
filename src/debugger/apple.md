@@ -9,11 +9,11 @@ will very likely get an error message such as:
 Child killed
 ptrace: Cannot attach: Invalid argument
 
-Please ensure your rizin binary is signed and it has the right entitlements
-to make debugger work. Be aware that binaries signed by Apple cannot be
-debugged due to the Apple System Integrity Protection (SIP).
+Please ensure your rizin binary is signed and it has the right entitlements to make debugger work. Be aware that binaries signed by Apple cannot be debugged due to the Apple System Integrity Protection (SIP).
 
-For more info look at: https://book.rizin.re/debugger/apple.html#sign-rizin-binary
+For more info look at: https://book.rizin.re/src/debugger/apple.html#sign-rizin-binary
+
+ERRNO: 22 (EINVAL)
 ```
 
 This is because the Darwin kernel will refuse to allow rizin to debug another

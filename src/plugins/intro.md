@@ -9,19 +9,19 @@ This section aims to explain what are the plugins, how to write them and use the
 ## Types of plugins
 ```
 $ ls librz/*/p | grep : | awk -F / '{ print $2 }'
-analysis  # analysis plugins
-asm       # assembler/disassembler plugins
+arch      # architecture plugins (assembler/disassembler, analysis and parse plugins)
 bin       # binary format parsing plugins
-bp        # breakpoint plugins
 core      # core plugins (implement new commands)
-crypto    # encrypt/decrypt/hash/...
+crypto    # encrypt/decrypt/encode/decode
 debug     # debugger backends
 egg       # shellcode encoders, etc
+hash      # hash and checksum algorithms
 io        # io plugins
 lang      # embedded scripting languages
-parse     # disassembler parsing plugins
-reg       # arch register logic
 ```
+
+The assembler/disassembler, analysis and parse plugins of an architecture live in the `analysis`, `asm` and `parse`
+subdirectories of `librz/arch/p`, and are tied together by one `arch_<name>.c` file.
 
 ## Listing plugins
 
@@ -41,10 +41,11 @@ done by using the `L` suffix.
 Those are some of the commands:
 
 ```
-L          # list core plugins
-iL         # list bin plugins
-dL         # list debug plugins
-ph         # print support hash algorithms
+Lc         # list core plugins
+Li         # list bin plugins
+Ld         # list debug plugins
+La         # list asm/analysis plugins
+phl        # print support hash algorithms
 woD?/woE?  # print support crypto/encoding algorithms
 ```
 

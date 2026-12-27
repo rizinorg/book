@@ -3,17 +3,22 @@
 Rizin splits the logic of a CPU into several modules. You should write more than one plugin to get full support
 for a specific arch. Let's see which are those:
 
-* rz_asm : assembler and disassembler
-* rz_analysis : code analysis (opcode,type,esil,..)
-* rz_reg : registers
+* rz_asm : assembler and disassembler (`RzAsmPlugin`)
+* rz_analysis : code analysis (opcode,type,esil,..) (`RzAnalysisPlugin`)
+* rz_parse : pseudo syntax (optional) (`RzParsePlugin`)
+* rz_reg : registers (the register profile returned by the analysis plugin)
 * rz_syscall : system calls
 * rz_debug : debugger
+
+The asm, analysis and parse plugins of an architecture are bundled into one `RzArchPlugin` (see `librz/include/rz_arch.h`),
+which is what is registered, and is part of the `rz_arch` library.
 
 The most basic feature you usually want to support from a specific architecture is the disassembler. You first need to
 read into a human-readable form the bytes in there.
 
 Bear in mind that plugins can be compiled static or dynamically, this means that the arch will be embedded inside
-the core libraries, or it will distribute as a separated shared library.
+the core libraries (`RZ_PLUGIN_INCORE` is defined), or it will distribute as a separated shared library, which exports the
+`rizin_plugin` symbol.
 
 You may find some examples of external plugins in [rizin-extras](https://github.com/rizinorg/rizin-extras) repository.
 
@@ -27,15 +32,15 @@ disasm plugin:
 ```meson
 project('rizin-mycpu', 'c')
 
-plugins_dir = join_paths(get_option('prefix'), 'plugins')
+rz_arch_dep = dependency('rz_arch')
 
-rz_asm_lib = dependency('rz_asm')
+plugin_dir = get_option('prefix') / 'lib' / 'rizin' / 'plugins'
 
-library('asm_mycpu', ['mycpu.c'],
-    dependencies: [rz_asm_lib],
+shared_library('asm_mycpu', ['mycpu.c'],
+    dependencies: [rz_arch_dep],
+    name_prefix: '',
     install: true,
-    install_dir: plugins_dir,
-    soversion: rz_asm_lib.version()
+    install_dir: plugin_dir,
 )
 ```
 
@@ -45,11 +50,12 @@ library('asm_mycpu', ['mycpu.c'],
 /* example rz_asm plugin by pancake at 2014 */
 
 #include <rz_asm.h>
+#include <rz_arch.h>
 #include <rz_lib.h>
 
 #define OPS 17
 
-static const char *ops[OPS*2] = {
+static const char *ops[OPS * 2] = {
 	"nop", NULL,
 	"if", "r",
 	"ifnot", "r",
@@ -69,61 +75,74 @@ static const char *ops[OPS*2] = {
 	"sys", "i"
 };
 
-/* Main function for disassembly */
-//b for byte, l for length
-static int disassemble (RzAsm *a, RzAsmOp *op, const ut8 *b, int l) {
-	char arg[32];
-        int idx = (b[0]&0xf)\*2;
-	op->size = 2;
-	if (idx>=(OPS*2)) {
-		strcpy (op->buf_asm, "invalid");
+/* Main function for disassembly: buf is the input, len its length */
+static int disassemble(const RzAsm *a, RzAsmOp *op, const ut8 *buf, int len) {
+	if (len < 2) {
 		return -1;
 	}
-	strcpy (op->buf_asm, ops[idx]);
-	if (ops[idx+1]) {
-		const char \*p = ops[idx+1];
-		arg[0] = 0;
-		if (!strcmp (p, "rr")) {
-			sprintf (arg, "r%d, r%d", b[1]>>4, b[1]&0xf);
-		} else
-		if (!strcmp (p, "i")) {
-			sprintf (arg, "%d", (char)b[1]);
-		} else
-		if (!strcmp (p, "r")) {
-			sprintf (arg, "r%d, r%d", b[1]>>4, b[1]&0xf);
-		} else
-		if (!strcmp (p, "ri")) {
-			sprintf (arg, "r%d, %d", b[1]>>4, (char)b[1]&0xf);
-		}
-		if (*arg) {
-			strcat (op->buf_asm, " ");
-			strcat (op->buf_asm, arg);
-		}
+	op->size = 2;
+	int idx = (buf[0] & 0xf) * 2;
+	if (idx >= (OPS * 2)) {
+		rz_asm_op_set_asm(op, "invalid");
+		return op->size;
+	}
+	const char *fmt = ops[idx + 1];
+	if (!fmt) {
+		rz_asm_op_set_asm(op, ops[idx]);
+	} else if (!strcmp(fmt, "rr")) {
+		rz_asm_op_setf_asm(op, "%s r%d, r%d", ops[idx], buf[1] >> 4, buf[1] & 0xf);
+	} else if (!strcmp(fmt, "i")) {
+		rz_asm_op_setf_asm(op, "%s %d", ops[idx], (char)buf[1]);
+	} else if (!strcmp(fmt, "r")) {
+		rz_asm_op_setf_asm(op, "%s r%d", ops[idx], buf[1] >> 4);
+	} else {
+		rz_asm_op_setf_asm(op, "%s r%d, %d", ops[idx], buf[1] >> 4, buf[1] & 0xf);
 	}
 	return op->size;
 }
 
 /* Structure of exported functions and data */
 RzAsmPlugin rz_asm_plugin_mycpu = {
-        .name = "mycpu",
-        .arch = "mycpu",
-        .license = "LGPL3",
-        .bits = 32,
-        .desc = "My CPU disassembler",
-        .disassemble = &disassemble,
+	.name = "mycpu",
+	.arch = "mycpu",
+	.license = "LGPL3",
+	.bits = 32,
+	.desc = "My CPU disassembler",
+	.disassemble = &disassemble,
 };
 
-#ifndef CORELIB
-struct rz_lib_struct_t rizin_plugin = {
-        .type = RZ_LIB_TYPE_ASM,
-        .data = &rz_asm_plugin_mycpu
+RzArchPlugin rz_arch_plugin_mycpu = {
+	.p_asm = &rz_asm_plugin_mycpu,
+};
+
+#ifndef RZ_PLUGIN_INCORE
+RZ_API RzLibStruct rizin_plugin = {
+	.type = RZ_LIB_TYPE_ARCH,
+	.data = &rz_arch_plugin_mycpu,
+	.version = RZ_VERSION,
 };
 #endif
 ```
 
-To build and install this plugin just type this:
+To build and install this plugin just type this (the prefix `~/.local` installs it in the user plugin
+directory `~/.local/lib/rizin/plugins`, which is the one printed by `rizin -H RZ_USER_PLUGINS`; the build finds the `rz_arch`
+dependency through `pkg-config`):
 
 ```bash
-meson build
+meson setup build --prefix=$HOME/.local
 ninja -C build && ninja -C build install
+```
+
+Rizin loads the plugin at start up, if it is not found check `RZ_LOGLEVEL=2 rizin` (see [Debugging plugins](debug.md)):
+
+```
+$ rz-asm -L | grep mycpu
+_d___ 32         mycpu       LGPL3   My CPU disassembler
+$ rz-asm -a mycpu -d 888eb2a53f677ef6270198269b
+mov r8, 14
+ifnot r10
+ret
+bl r15
+xor r0, 1
+mov r2, 6
 ```

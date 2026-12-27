@@ -23,12 +23,12 @@ See also [BUILDING.md](https://github.com/rizinorg/rizin/blob/dev/BUILDING.md#cr
 ##### Create a cross-file for meson
 
 Meson needs a configuration file that describes the cross compilation environment (e.g. `meson-android.ini`).
-You can adjust it as necessary, but something like the following should be a good starting point:
+You can adjust it as necessary, but something like the following should be a good starting point (rizin's repository ships a similar one in [`.github/meson-android-aarch64.ini`](https://github.com/rizinorg/rizin/blob/dev/.github/meson-android-aarch64.ini)):
 ```
 [binaries]
 c       = '/tmp/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang'
 cpp     = '/tmp/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang++'
-ar      = '/tmp/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android-ar'
+ar      = '/tmp/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar'
 as      = '/tmp/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android-as'
 ranlib  = '/tmp/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android-ranlib'
 ld      = '/tmp/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android-ld'
@@ -49,7 +49,7 @@ endian = 'little'
 
 Now setup the build directory with meson as usual:
 ```
-$ meson --default-library static -Dstatic_runtime=true --prefix=/tmp/android-dir -Dblob=true build --cross-file ./meson-android.ini
+$ meson --buildtype release --default-library static -Dstatic_runtime=true --prefix=/tmp/android-dir -Dblob=true build --cross-file ./meson-android.ini
 ```
 
 A bit of explanation about all the options:

@@ -7,28 +7,28 @@ Pass `-i` flag to rz-bin to get a list of imports. An example:
 ```
 $ rz-bin -i /usr/bin/ls
 [Imports]
-nth vaddr      bind   type   lib name                        
+nth      vaddr bind   type   lib name                        
 -------------------------------------------------------------
-1   0x000036a0 GLOBAL FUNC       __ctype_toupper_loc
-2   0x000036b0 GLOBAL FUNC       getenv
-3   0x000036c0 GLOBAL FUNC       sigprocmask
-4   0x000036d0 GLOBAL FUNC       __snprintf_chk
-5   0x000036e0 GLOBAL FUNC       raise
-6   ---------- GLOBAL FUNC       __libc_start_main
-7   0x000036f0 GLOBAL FUNC       abort
-8   0x00003700 GLOBAL FUNC       __errno_location
-9   0x00003710 GLOBAL FUNC       strncmp
-10  ---------- WEAK   NOTYPE     _ITM_deregisterTMCloneTable
-11  0x00003720 GLOBAL FUNC       localtime_r
-12  0x00003730 GLOBAL FUNC       _exit
-13  0x00003740 GLOBAL FUNC       strcpy
-14  0x00003750 GLOBAL FUNC       __fpending
-15  0x00003760 GLOBAL FUNC       isatty
-16  0x00003770 GLOBAL FUNC       sigaction
-17  0x00003780 GLOBAL FUNC       iswcntrl
-18  0x00003790 GLOBAL FUNC       reallocarray
-19  0x000037a0 GLOBAL FUNC       localeconv
-20  0x000037b0 GLOBAL FUNC       faccessat
-21  0x000037c0 GLOBAL FUNC       readlink
+  1 ---------- GLOBAL FUNC       __ctype_toupper_loc
+  2 ---------- GLOBAL FUNC       getenv
+  3 ---------- GLOBAL FUNC       cap_to_text
+  4 ---------- GLOBAL FUNC       sigprocmask
+  5 ---------- GLOBAL FUNC       __snprintf_chk
+  6 ---------- GLOBAL FUNC       raise
+  7 ---------- GLOBAL FUNC       free
+  8 ---------- GLOBAL FUNC       __vfprintf_chk
+  9 ---------- GLOBAL FUNC       __libc_start_main
+ 10 ---------- GLOBAL FUNC       __mempcpy_chk
+ 11 ---------- GLOBAL FUNC       abort
+ 12 ---------- GLOBAL FUNC       __errno_location
+ 13 ---------- GLOBAL FUNC       strncmp
+ 14 ---------- WEAK   NOTYPE     _ITM_deregisterTMCloneTable
+ 15 ---------- GLOBAL FUNC       localtime_r
+ 16 ---------- GLOBAL FUNC       _exit
+ 17 ---------- GLOBAL FUNC       __fpending
+ 18 ---------- GLOBAL FUNC       flistxattr
+ 19 ---------- GLOBAL FUNC       isatty
+ 20 ---------- GLOBAL FUNC       sigaction
+ 21 ---------- GLOBAL FUNC       iswcntrl
 ...
 ```

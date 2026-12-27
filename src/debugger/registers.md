@@ -36,48 +36,27 @@ es = 0x0000000000000000
 fs_base = 0x0000000000000000
 gs_base = 0x0000000000000000
 
-[0x55ca0f427100]> dr rip ; get value of 'rip'
+[0x55ca0f427100]> dr rip # get value of 'rip'
 rip = 0x000055ca0f427100 
 
-[0x4A13B8C0]> dr rip = esp   ; set 'rip' as esp
+[0x4A13B8C0]> dr rip=esp # set 'rip' as esp
 ```
 
 Interaction between a plugin and the core is done by commands returning Rizin instructions. This is used, for example,
-to set flags in the core to set  values of registers.
+to set flags in the core to set  values of registers. The `drf` command prints the commands that create a flag
+for each register (use `drf-` to print the commands that remove them again):
 
 ```
-[0x55ca0f427100]> dr* ; Appending '*' will show rizin commands
-ar rax = 0x0000000000000038
-ar rbx = 0x0000000000000000
-ar rcx = 0x00007fff03855298
-ar rdx = 0x00007f52c4ae4080
-ar r8 = 0x0000000000000000
-ar r9 = 0x00000000000007f8
-ar r10 = 0x00007fff03855190
-ar r11 = 0x0000000000000206
-ar r12 = 0x000055ca0f427100
-ar r13 = 0x00007fff03855280
-ar r14 = 0x0000000000000000
-ar r15 = 0x0000000000000000
-ar rsi = 0x00007f52c4b148b8
-ar rdi = 0x00007f52c4b142e0
-ar rsp = 0x00007fff03855280
-ar rbp = 0x0000000000000000
-ar rip = 0x000055ca0f427100
-ar cs = 0x0000000000000033
-ar rflags = 0x0000000000000206
-ar orax = 0xffffffffffffffff
-ar ss = 0x000000000000002b
-ar fs = 0x00007f52c48c5740
-ar gs = 0x0000000000000000
-ar ds = 0x0000000000000000
-ar es = 0x0000000000000000
-ar fs_base = 0x0000000000000000
-ar gs_base = 0x0000000000000000
+[0x55ca0f427100]> drf
+fss+ registers
+f+ rax @ 0x38
+f+ rbx @ 0x0
+...
+fss-
 ```
 
 An old copy of registers is stored all the time to keep track of the changes done during execution
-of a program being analyzed. This old copy can be accessed with `oregs`.
+of a program being analyzed. This old copy can be accessed with `dro`.
 
 ```
 [0x55ca0f427100]> dro
@@ -144,19 +123,19 @@ gs_base = 0x0000000000000000
 
 Value stored in rip have changed.
 
-To store and restore register values you can just dump the output of 'dr*' command to disk and then
-re-interpret it again:
+To store register values you can just dump the output of the `drj` command (JSON) to disk, and then
+restore them by assigning the values back with `dr`:
 
 ```
-[0x55ca0f427100]> dr* > regs.saved ; save registers
-[0x55ca0f427100]> drp regs.saved ; restore
+[0x55ca0f427100]> drj > regs.saved
+[0x55ca0f427100]> dr rax=0x38 rbx=0x0
 ```
 
-EFLAGS can be similarly altered. E.g., setting selected flags:
+The flags of EFLAGS/RFLAGS are exposed as one-bit registers (`cf`, `pf`, `af`, `zf`, `sf`, `tf`, `if`, `df`, `of`
+on x86), so they can be altered similarly. E.g., setting the zero flag and clearing the carry flag:
 
 ```
-[0x55ca0f427100]> dr eflags = pst
-[0x55ca0f427100]> dr eflags = azsti
+[0x55ca0f427100]> dr zf=1 cf=0
 ```
 
 You can get a string which represents latest changes of registers using `drd` command (diff registers):

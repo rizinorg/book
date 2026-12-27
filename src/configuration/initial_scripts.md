@@ -7,7 +7,7 @@ It is possible to prevent Rizin from parsing the scripts, by using the `-N` or `
 These scripts are interpreted as commands by the Rizin command-line and can be situated in the following locations:
 
 1. **System directory** (also named as `system` within `rizin -hh`): This location is situated within the system and will be loaded by all users of the system.
-2. **User home directory** (also named as `user` within `rizin -hh`): This location is user-specific and will be loaded exclusively for the individual user.
+2. **User home directory** (also named as `user` within `rizin -hh`): This location is user-specific and will be loaded exclusively for the individual user (e.g. `~/.rizinrc` or `~/.config/rizin/rizinrc` on UNIX-like systems).
 3. **Binary format directory** (also named as `binrc` within `rizin -hh`): This location is user-specific and will be loaded exclusively for the individual user; These scripts will be executed when the matching type of binary is loaded when executing rizin.
 4. **Initial binary script** (also named as `file` within `rizin -hh`): When Rizin encounters a script with the same filename as the binary, along with a `.rz` extension, it is loaded and executed. Rizin will display a prompt (unless interactive mode is disabled) upon loading the binary.
 
@@ -105,20 +105,20 @@ Do you want to run the 'firmware.bin.rz' script? (y/N)  y
  `---'
 fd       3
 file     firmware.bin
-size     0x3722
-humansz  13.8K
+size     0xef2
+humansz  3.7K
 mode     r-x
 format   avr
 iorw     false
 block    0x100
 type     ROM
 arch     avr
-cpu      N/A
+cpu      ATmega8
+features N/A
 baddr    ----------
-binsz    0x00003722
+binsz    0x00000ef2
 bintype  N/A
 bits     8
-retguard false
 class    N/A
 compiler N/A
 dbg_file N/A
@@ -128,39 +128,46 @@ guid     N/A
 intrp    N/A
 laddr    0x00000000
 lang     N/A
-machine  ATmel
+machine  ATmega8/L
 maxopsz  4
 minopsz  2
-os       avr
+os       avr usermode
 cc       N/A
 pcalign  2
 rpath    N/A
 subsys   
 stripped false
-crypto   false
 havecode true
 va       false
-sanitiz  false
 static   true
 linenum  false
 lsyms    false
 canary   false
-PIE      false
-RELROCS  false
-NX       false
+pie      false
+relrocs  false
+nx       false
             ;-- entry0:
-            0x00000158      clr   r1
-            0x0000015a      out   SREG, r1
-            0x0000015c      ser   r28
-            0x0000015e      ldi   r29, 0x10
-            0x00000160      out   SPH, r29
-            0x00000162      out   SPL, r28
-            0x00000164      ldi   r17, 0x02
-            0x00000166      ldi   r26, 0x00
-            0x00000168      ldi   r27, 0x01
-            0x0000016a      ldi   r30, 0xfe
- -- Add colors to your screen with 'e scr.color=X' where 1 is 16 colors, 2 is 256 colors and 3 is 16M colors
-[0x00000158]> 
+            ;-- vector.RESET:
+        ,=< 0x00000000      rjmp  0x78
+        |   ;-- vector.EXT_INT0:
+       ,==< 0x00000002      rjmp  sym.handler.EXT_INT0
+       ||   ;-- vector.EXT_INT1:
+      ,===< 0x00000004      rjmp  sym.__bad_interrupt
+      |||   ;-- vector.TIM2_COMP:
+     ,====< 0x00000006      rjmp  sym.__bad_interrupt
+     ||||   ;-- vector.TIM2_OVF:
+    ,=====< 0x00000008      rjmp  sym.__bad_interrupt
+    |||||   ;-- vector.TIM1_CAPT:
+   ,======< 0x0000000a      rjmp  sym.__bad_interrupt
+   ||||||   ;-- vector.TIM1_COMPA:
+  ,=======< 0x0000000c      rjmp  sym.__bad_interrupt
+  |||||||   ;-- vector.TIM1_COMPB:
+  |||||||   0x0000000e      rjmp  sym.__bad_interrupt
+  |||||||   ;-- vector.TIM1_OVF:
+  |||||||   0x00000010      rjmp  sym.__bad_interrupt
+  |||||||   ;-- vector.TIM0_OVF:
+  |||||||   0x00000012      rjmp  sym.__bad_interrupt
+[0x00000000]> 
 ```
 
 ### Example of `binrc` scripts
@@ -189,7 +196,7 @@ INFO: [binrc] loading 'myscript-for-elf64.rz'
  |   |
  `---'
 [0x00005fa0]> i~format
-format   elf64
+format         elf64
 [0x00005fa0]> q
 $ rizin -e log.level=2 example.exe
 INFO: [binrc] path: '/home/username/.local/share/rizin/rc.d/bin-pe'

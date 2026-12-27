@@ -2,33 +2,27 @@
 
 It is common to have an issues when you write a plugin, especially if you do this for the first
 time. This is why debugging them is very important. The first step for debugging is
-to set an environment variable when running Rizin instance:
+to set an environment variable (`RZ_LOGLEVEL`, see `rizin -h`) to show the informational messages
+(`2`) when running Rizin instance. The plugin directories can be shown with `rizin -H` (`RZ_USER_PLUGINS`,
+`RZ_LIB_PLUGINS`), plugins are loaded from those directories and from the one set in the `RZ_LIB_PLUGINS`
+environment variable:
 
 ```
-R_DEBUG=yes rizin /bin/ls
-Loading /usr/local/lib/rizin/2.2.0-git//bin_xtr_dyldcache.so
-Cannot find symbol 'rizin_plugin' in library '/usr/local/lib/rizin/2.2.0-git//bin_xtr_dyldcache.so'
-Cannot open /usr/local/lib/rizin/2.2.0-git//2.2.0-git
-Loading /home/user/.config/rizin/plugins/asm_mips_ks.so
-PLUGIN OK 0x55b205ea6070 fcn 0x7f298de08762
-Loading /home/user/.config/rizin/plugins/asm_sparc_ks.so
-PLUGIN OK 0x55b205ea6070 fcn 0x7f298de08762
-Cannot open /home/user/.config/rizin/plugins/pimp
-Cannot open /home/user/.config/rizin/plugins/yara
-Loading /home/user/.config/rizin/plugins/asm_arm_ks.so
-PLUGIN OK 0x55b205ea6070 fcn 0x7f298de08762
-Loading /home/user/.config/rizin/plugins/core_yara.so
-Module version mismatch /home/user/.config/rizin/plugins/core_yara.so (2.1.0) vs (2.2.0-git)
-Loading /home/user/.config/rizin/plugins/asm_ppc_ks.so
-PLUGIN OK 0x55b205ea6070 fcn 0x7f298de08762
-Loading /home/user/.config/rizin/plugins/lang_python3.so
-PLUGIN OK 0x55b205ea5ed0 fcn 0x7f298de08692
-Loading /usr/local/lib/rizin/2.2.0-git/bin_xtr_dyldcache.so
-Cannot find symbol 'rizin_plugin' in library '/usr/local/lib/rizin/2.2.0-git/bin_xtr_dyldcache.so'
-Cannot open /usr/local/lib/rizin/2.2.0-git/2.2.0-git
-Cannot open directory '/usr/local/lib/rizin-extras/2.2.0-git'
-Cannot open directory '/usr/local/lib/rizin-bindings/2.2.0-git'
-USER CONFIG loaded from /home/user/.config/rizin/rizinrc
- -- In visual mode press 'c' to toggle the cursor mode. Use tab to navigate
-[0x00005520]>
+$ RZ_LOGLEVEL=2 rizin /bin/ls
+INFO: Cannot open directory '/usr/lib/rizin/plugins'
+INFO: Loading /home/user/.local/lib/rizin/plugins/asm_mycpu.so
+INFO: Loading /home/user/.local/lib/rizin/plugins/nosym.so
+INFO: Cannot find symbol 'rizin_plugin' in library '/home/user/.local/lib/rizin/plugins/nosym.so'
+...
+```
+
+A plugin that was built for a different Rizin version (only the major and minor numbers are compared) is skipped,
+and this is reported only with the debug level (`RZ_LOGLEVEL=0`):
+
+```
+$ RZ_LOGLEVEL=0 rizin /bin/ls
+...
+INFO: Loading /home/user/.local/lib/rizin/plugins/asm_oldcpu.so
+DEBUG: rz_lib_open: skip plugin /home/user/.local/lib/rizin/plugins/asm_oldcpu.so because for a different Rizin version (0.9.0 vs 0.10.0)
+...
 ```

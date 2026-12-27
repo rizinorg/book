@@ -47,7 +47,9 @@ Rizin's visual mode is great to inspect the ESIL evaluations.
 There are 3 environment variables that are important for watching what a program does:
 
 ```
+[0x00000000]> e asm.emu=true
 [0x00000000]> e emu.str=true
+[0x00000000]> e asm.esil=true
 ```
 
 `asm.emu` tells Rizin if you want ESIL information to be displayed. If it is set to true, you will see comments appear
@@ -74,10 +76,14 @@ In visual mode you can also toggle this by simply typing `O`.
 
 ## ESIL Commands
 
+ESIL expressions are evaluated by the `ae` command. Arguments which contain characters that are special for the
+rizin command parser (like `>`, `|` or `;`) must be quoted, for example `ae "1,5,>"`. To step through code
+and use registers, the ESIL VM must first be initialized with `aei` (and `aeim` to initialize its memory/stack).
+
 * "ae" : Evaluate ESIL expression.
 
 ```
-[0x00000000]> "ae 1,1,+"
+[0x00000000]> ae "1,1,+"
 0x2
 [0x00000000]>
 ```
@@ -85,31 +91,31 @@ In visual mode you can also toggle this by simply typing `O`.
 * "aes" : ESIL Step.
 
 ```
-[0x00000000]> aes
-[0x00000000]>10aes
+[0x00001090]> aeim
+[0x00001090]> aes
+[0x00001090]> 10aes
 ```
 * "aeso" : ESIL Step Over.
 
 ```
-[0x00000000]> aeso
-[0x00000000]>10aeso
+[0x00001090]> aeso
+[0x00001090]> 10aeso
 ```
 
 * "aesu" : ESIL Step Until.
 
 ```
-[0x00001000]> aesu 0x1035
-ADDR BREAK
-[0x00001019]>
+[0x00001090]> aesu 0x1099
+[0x00001090]> ar rip
+rip = 0x0000000000001099
 ```
 
-* "ar" : Show/modify ESIL registry.
+* "ar" : Show/modify the emulation registers.
 
 ```
-[0x00001ec7]> ar r_00 = 0x1035
-[0x00001ec7]> ar r_00
-0x00001035
-[0x00001019]>
+[0x00001090]> ar rax = 0x1035
+[0x00001090]> ar rax
+rax = 0x0000000000001035
 ```
 
 ### ESIL Instruction Set
@@ -122,45 +128,45 @@ Here is the complete instruction set used by the ESIL VM:
 | **$**                                                             | src      | Syscall                              | syscall                                                                                                    |                                                                                                                                                                                                                       |
 | **$$**                                                            | src      | Instruction address                  | Get address of current instruction<br>stack=instruction address                                            |                                                                                                                                                                                                                       |
 | **==**                                                            | src,dst  | Compare                              | stack = (dst == src) ; <br> update_eflags(dst - src)                                                       |                                                                                                                                                                                                                       |
-| **<**                                                             | src,dst  | Smaller (signed comparison)          | stack = (dst < src) ; <br> update_eflags(dst - src)                                                        | [0x0000000]> "ae 1,5,<" <br>0x0<br>&gt; "ae 5,5"<br>0x0"                                                                                                                                                              |
-| **<=**                                                            | src,dst  | Smaller or Equal (signed comparison) | stack = (dst <= src) ; <br> update_eflags(dst - src)                                                       | [0x0000000]> "ae 1,5,<" <br>0x0<br>&gt; "ae 5,5"<br>0x1"                                                                                                                                                              |
-| **>**                                                             | src,dst  | Bigger (signed comparison)           | stack = (dst > src) ; <br> update_eflags(dst - src)                                                        | &gt; "ae 1,5,>"<br>0x1<br>&gt; "ae 5,5,>"<br>0x0                                                                                                                                                                      |
-| **>=**                                                            | src,dst  | Bigger or Equal (signed comparison)  | stack = (dst >= src) ; <br> update_eflags(dst - src)                                                       | &gt; "ae 1,5,>="<br>0x1<br>&gt; "ae 5,5,>="<br>0x1                                                                                                                                                                    |
-| **<<**                                                            | src,dst  | Shift Left                           | stack = dst << src                                                                                         | &gt; "ae 1,1,<<"<br>0x2<br>&gt; "ae 2,1,<<"<br>0x4                                                                                                                                                                    |
-| **>>**                                                            | src,dst  | Shift Right                          | stack = dst >> src                                                                                         | &gt; "ae 1,4,>>"<br>0x2<br>&gt; "ae 2,4,>>"<br>0x1                                                                                                                                                                    |
-| **<<<**                                                           | src,dst  | Rotate Left                          | stack=dst ROL src                                                                                          | &gt; "ae 31,1,<<<"<br>0x80000000<br>&gt; "ae 32,1,<<<"<br>0x1                                                                                                                                                         |
-| **>>>**                                                           | src,dst  | Rotate Right                         | stack=dst ROR src                                                                                          | &gt; "ae 1,1,>>>"<br>0x80000000<br>&gt; "ae 32,1,>>>"<br>0x1                                                                                                                                                          |
-| **&**                                                             | src,dst  | AND                                  | stack = dst & src                                                                                          | &gt; "ae 1,1,&"<br>0x1<br>&gt; "ae 1,0,&"<br>0x0<br>&gt;  "ae 0,1,&"<br>0x0<br>&gt; "ae 0,0,&"<br>0x0                                                                                                                 |
-| **&#x7c;**                                                        | src,dst  | OR                                   | stack = dst &#x7c; src                                                                                     | &gt; "ae 1,1,&#x7c;"<br>0x1<br>&gt; "ae 1,0,&#x7c;"<br>0x1<br>&gt; "ae 0,1,&#x7c;"<br>0x1<br>&gt; "ae 0,0,&#x7c;"<br>0x0                                                                                              |
-| **^**                                                             | src,dst  | XOR                                  | stack = dst ^src                                                                                           | &gt; "ae 1,1,^"<br>0x0<br>&gt; "ae 1,0,^"<br>0x1<br>&gt; "ae 0,1,^"<br>0x1<br>&gt; "ae 0,0,^"<br>0x0                                                                                                                  |
-| **+**                                                             | src,dst  | ADD                                  | stack = dst + src                                                                                          | &gt; "ae 3,4,+"<br>0x7<br>&gt; "ae 5,5,+"<br>0xa                                                                                                                                                                      |
-| **-**                                                             | src,dst  | SUB                                  | stack = dst - src                                                                                          | &gt; "ae 3,4,-"<br>0x1<br>&gt; "ae 5,5,-"<br>0x0<br>&gt; "ae 4,3,-"<br>0xffffffffffffffff                                                                                                                             |
-| **\***                                                            | src,dst  | MUL                                  | stack = dst * src                                                                                          | &gt; "ae 3,4,\*"<br>0xc<br>&gt; "ae 5,5,\*"<br>0x19                                                                                                                                                                   |
-| **/**                                                             | src,dst  | DIV                                  | stack = dst / src                                                                                          | &gt; "ae 2,4,/"<br>0x2<br>&gt; "ae 5,5,/"<br>0x1<br>&gt; "ae 5,9,/"<br>0x1                                                                                                                                            |
-| **%**                                                             | src,dst  | MOD                                  | stack = dst % src                                                                                          | &gt; "ae 2,4,%"<br>0x0<br>&gt; "ae 5,5,%"<br>0x0<br>&gt; "ae 5,9,%"<br>0x4                                                                                                                                            |
-| **~**                                                             | bits,src | SIGNEXT                              | stack = src sign extended                                                                                  | &gt; "ae 8,0x80,~"<br>0xffffffffffffff80                                                                                                                                                                              |
-| **~/**                                                            | src,dst  | SIGNED DIV                           | stack = dst / src (signed)                                                                                 | &gt; "ae 2,-4,~/"<br>0xfffffffffffffffe                                                                                                                                                                               |
-| **~%**                                                            | src,dst  | SIGNED MOD                           | stack = dst % src (signed)                                                                                 | &gt; "ae 2,-5,~%"<br>0xffffffffffffffff                                                                                                                                                                               |
-| **!**                                                             | src      | NEG                                  | stack = !!!src                                                                                             | &gt; "ae 1,!"<br>0x0<br>&gt; "ae 4,!"<br>0x0<br>&gt; "ae 0,!"<br>0x1<br>                                                                                                                                              |
-| **++**                                                            | src      | INC                                  | stack = src++                                                                                              | &gt; ar r_00=0;ar r_00<br>0x00000000<br>&gt; "ae r_00,++"<br>0x1<br>&gt; ar r_00<br>0x00000000<br>&gt; "ae 1,++"<br>0x2                                                                                               |
-| **--**                                                            | src      | DEC                                  | stack = src--                                                                                              | &gt; ar r_00=5;ar r_00<br>0x00000005<br>&gt; "ae r_00,--"<br>0x4<br>&gt; ar r_00<br>0x00000005<br>&gt; "ae 5,--"<br>0x4                                                                                               |
-| **=**                                                             | src,reg  | EQU                                  | reg = src                                                                                                  | &gt; "ae 3,r_00,="<br>&gt; aer r_00<br>0x00000003<br>&gt; "ae r_00,r_01,="<br>&gt; aer r_01<br>0x00000003                                                                                                             |
-| **+=**                                                            | src,reg  | ADD eq                               | reg = reg + src                                                                                            | &gt; ar r_01=5;ar r_00=0;ar r_00<br>0x00000000<br>&gt; "ae r_01,r_00,+="<br>&gt; ar r_00<br>0x00000005<br>&gt; "ae 5,r_00,+="<br>&gt; ar r_00<br>0x0000000a                                                           |
-| **-=**                                                            | src,reg  | SUB eq                               | reg = reg - src                                                                                            | &gt; "ae r_01,r_00,-="<br>&gt; ar r_00<br>0x00000004<br>&gt; "ae 3,r_00,-="<br>&gt; ar r_00<br>0x00000001                                                                                                             |
-| **\*=**                                                           | src,reg  | MUL eq                               | reg = reg * src                                                                                            | &gt; ar r_01=3;ar r_00=5;ar r_00<br>0x00000005<br>&gt; "ae r_01,r_00,\*="<br>&gt; ar r_00<br>0x0000000f<br>&gt; "ae 2,r_00,\*="<br>&gt; ar r_00<br>0x0000001e                                                         |
-| **/=**                                                            | src,reg  | DIV eq                               | reg = reg / src                                                                                            | &gt; ar r_01=3;ar r_00=6;ar r_00<br>0x00000006<br>&gt; "ae r_01,r_00,/="<br>&gt; ar r_00<br>0x00000002<br>&gt; "ae 1,r_00,/="<br>&gt; ar r_00<br>0x00000002                                                           |
-| **%=**                                                            | src,reg  | MOD eq                               | reg = reg % src                                                                                            | &gt;  ar r_01=3;ar r_00=7;ar r_00<br> 0x00000007<br> &gt; "ae r_01,r_00,%="<br> &gt; ar r_00<br> 0x00000001<br> &gt;  ar r_00=9;ar r_00<br> 0x00000009<br> &gt; "ae 5,r_00,%="<br> &gt; ar r_00<br> 0x00000004        |
-| **<<=**                                                           | src,reg  | Shift Left eq                        | reg = reg << src                                                                                           | &gt; ar r_00=1;ar r_01=1;ar r_01<br>0x00000001<br>&gt; "ae r_00,r_01,<<="<br>&gt; ar r_01<br>0x00000002<br>&gt; "ae 2,r_01,<<="<br>&gt; ar r_01<br>0x00000008                                                         |
-| **>>=**                                                           | src,reg  | Shift Right eq                       | reg = reg << src                                                                                           | &gt; ar r_00=1;ar r_01=8;ar r_01<br>0x00000008<br>&gt; "ae r_00,r_01,>>="<br>&gt; ar r_01<br>0x00000004<br>&gt; "ae 2,r_01,>>="<br>&gt; ar r_01<br>0x00000001                                                         |
-| **&=**                                                            | src,reg  | AND eq                               | reg = reg & src                                                                                            | &gt; ar r_00=2;ar r_01=6;ar r_01<br>0x00000006<br>&gt; "ae r_00,r_01,&="<br>&gt; ar r_01<br>0x00000002<br>&gt; "ae 2,r_01,&="<br>&gt; ar r_01<br>0x00000002<br>&gt; "ae 1,r_01,&="<br>&gt; ar r_01<br>0x00000000      |
-| **&#x7c;=**                                                       | src,reg  | OR eq                                | reg = reg &#x7c; src                                                                                       | &gt; ar r_00=2;ar r_01=1;ar r_01<br>0x00000001<br>&gt; "ae r_00,r_01,&#x7c;="<br>&gt; ar r_01<br>0x00000003<br>&gt; "ae 4,r_01,&#x7c;="<br>&gt; ar r_01<br>0x00000007                                                 |
-| **^=**                                                            | src,reg  | XOR eq                               | reg = reg ^ src                                                                                            | &gt; ar r_00=2;ar r_01=0xab;ar r_01<br>0x000000ab<br>&gt; "ae r_00,r_01,^="<br>&gt; ar r_01<br>0x000000a9<br>&gt; "ae 2,r_01,^="<br>&gt; ar r_01<br>0x000000ab                                                        |
-| **++=**                                                           | reg      | INC eq                               | reg = reg + 1                                                                                              | &gt; ar r_00=4;ar r_00<br>0x00000004<br>&gt; "ae r_00,++="<br>&gt; ar r_00<br>0x00000005                                                                                                                              |
-| **--=**                                                           | reg      | DEC eq                               | reg = reg - 1                                                                                              | &gt; ar r_00=4;ar r_00<br>0x00000004<br>&gt; "ae r_00,--="<br>&gt; ar r_00<br>0x00000003                                                                                                                              |
-| **!=**                                                            | reg      | NOT eq                               | reg = !reg                                                                                                 | &gt; ar r_00=4;ar r_00<br>0x00000004<br>&gt; "ae r_00,!="<br>&gt; ar r_00<br>0x00000000<br>&gt; "ae r_00,!="<br>&gt; ar r_00<br>0x00000001                                                                            |
+| **<**                                                             | src,dst  | Smaller (signed comparison)          | stack = (dst < src) ; <br> update_eflags(dst - src)                                                        | &gt; ae "1,5,<"<br>0x0<br>&gt; ae "5,5,<"<br>0x0 |
+| **<=**                                                            | src,dst  | Smaller or Equal (signed comparison) | stack = (dst <= src) ; <br> update_eflags(dst - src)                                                       | &gt; ae "1,5,<="<br>0x0<br>&gt; ae "5,5,<="<br>0x1 |
+| **>**                                                             | src,dst  | Bigger (signed comparison)           | stack = (dst > src) ; <br> update_eflags(dst - src)                                                        | &gt; ae "1,5,>"<br>0x1<br>&gt; ae "5,5,>"<br>0x0 |
+| **>=**                                                            | src,dst  | Bigger or Equal (signed comparison)  | stack = (dst >= src) ; <br> update_eflags(dst - src)                                                       | &gt; ae "1,5,>="<br>0x1<br>&gt; ae "5,5,>="<br>0x1 |
+| **<<**                                                            | src,dst  | Shift Left                           | stack = dst << src                                                                                         | &gt; ae "1,1,<<"<br>0x2<br>&gt; ae "2,1,<<"<br>0x4 |
+| **>>**                                                            | src,dst  | Shift Right                          | stack = dst >> src                                                                                         | &gt; ae "1,4,>>"<br>0x2<br>&gt; ae "2,4,>>"<br>0x1 |
+| **<<<**                                                           | src,dst  | Rotate Left                          | stack=dst ROL src                                                                                          | &gt; ae "31,1,<<<"<br>0x80000000<br>&gt; ae "32,1,<<<"<br>0x100000000 |
+| **>>>**                                                           | src,dst  | Rotate Right                         | stack=dst ROR src                                                                                          | &gt; ae "1,1,>>>"<br>0x8000000000000000<br>&gt; ae "32,1,>>>"<br>0x100000000 |
+| **&**                                                             | src,dst  | AND                                  | stack = dst & src                                                                                          | &gt; ae "1,1,&"<br>0x1<br>&gt; ae "1,0,&"<br>0x0<br>&gt; ae "0,1,&"<br>0x0<br>&gt; ae "0,0,&"<br>0x0 |
+| **&#x7c;**                                                        | src,dst  | OR                                   | stack = dst &#x7c; src                                                                                     | &gt; ae "1,1,&#x7c;"<br>0x1<br>&gt; ae "1,0,&#x7c;"<br>0x1<br>&gt; ae "0,1,&#x7c;"<br>0x1<br>&gt; ae "0,0,&#x7c;"<br>0x0 |
+| **^**                                                             | src,dst  | XOR                                  | stack = dst ^src                                                                                           | &gt; ae "1,1,^"<br>0x0<br>&gt; ae "1,0,^"<br>0x1<br>&gt; ae "0,1,^"<br>0x1<br>&gt; ae "0,0,^"<br>0x0 |
+| **+**                                                             | src,dst  | ADD                                  | stack = dst + src                                                                                          | &gt; ae "3,4,+"<br>0x7<br>&gt; ae "5,5,+"<br>0xa |
+| **-**                                                             | src,dst  | SUB                                  | stack = dst - src                                                                                          | &gt; ae "3,4,-"<br>0x1<br>&gt; ae "5,5,-"<br>0x0<br>&gt; ae "4,3,-"<br>0xffffffffffffffff |
+| **\***                                                            | src,dst  | MUL                                  | stack = dst * src                                                                                          | &gt; ae "3,4,\*"<br>0xc<br>&gt; ae "5,5,\*"<br>0x19 |
+| **/**                                                             | src,dst  | DIV                                  | stack = dst / src                                                                                          | &gt; ae "2,4,/"<br>0x2<br>&gt; ae "5,5,/"<br>0x1<br>&gt; ae "5,9,/"<br>0x1 |
+| **%**                                                             | src,dst  | MOD                                  | stack = dst % src                                                                                          | &gt; ae "2,4,%"<br>0x0<br>&gt; ae "5,5,%"<br>0x0<br>&gt; ae "5,9,%"<br>0x4 |
+| **~**                                                             | bits,src | SIGNEXT                              | stack = src sign extended                                                                                  | &gt; ae "8,0x80,~"<br>0xffffffffffffff80 |
+| **~/**                                                            | src,dst  | SIGNED DIV                           | stack = dst / src (signed)                                                                                 | &gt; ae "2,-4,~/"<br>0xfffffffffffffffe |
+| **~%**                                                            | src,dst  | SIGNED MOD                           | stack = dst % src (signed)                                                                                 | &gt; ae "2,-5,~%"<br>0xffffffffffffffff |
+| **!**                                                             | src      | NEG                                  | stack = !!!src                                                                                             | &gt; ae "1,!"<br>0x0<br>&gt; ae "4,!"<br>0x0<br>&gt; ae "0,!"<br>0x1 |
+| **++**                                                            | src      | INC                                  | stack = src++                                                                                              | &gt; ar rax=0<br>&gt; ar rax<br>rax = 0x0000000000000000<br>&gt; ae "rax,++"<br>0x1<br>&gt; ar rax<br>rax = 0x0000000000000000<br>&gt; ae "1,++"<br>0x2 |
+| **--**                                                            | src      | DEC                                  | stack = src--                                                                                              | &gt; ar rax=5<br>&gt; ar rax<br>rax = 0x0000000000000005<br>&gt; ae "rax,--"<br>0x4<br>&gt; ar rax<br>rax = 0x0000000000000005<br>&gt; ae "5,--"<br>0x4 |
+| **=**                                                             | src,reg  | EQU                                  | reg = src                                                                                                  | &gt; ae "3,rax,="<br>&gt; ar rax<br>rax = 0x0000000000000003<br>&gt; ae "rax,rbx,="<br>&gt; ar rbx<br>rbx = 0x0000000000000003 |
+| **+=**                                                            | src,reg  | ADD eq                               | reg = reg + src                                                                                            | &gt; ar rbx=5<br>&gt; ar rax=0<br>&gt; ar rax<br>rax = 0x0000000000000000<br>&gt; ae "rbx,rax,+="<br>&gt; ar rax<br>rax = 0x0000000000000005<br>&gt; ae "5,rax,+="<br>&gt; ar rax<br>rax = 0x000000000000000a |
+| **-=**                                                            | src,reg  | SUB eq                               | reg = reg - src                                                                                            | &gt; ae "rbx,rax,-="<br>&gt; ar rax<br>rax = 0x0000000000000000<br>&gt; ae "3,rax,-="<br>&gt; ar rax<br>rax = 0xfffffffffffffffd |
+| **\*=**                                                           | src,reg  | MUL eq                               | reg = reg * src                                                                                            | &gt; ar rbx=3<br>&gt; ar rax=5<br>&gt; ar rax<br>rax = 0x0000000000000005<br>&gt; ae "rbx,rax,\*="<br>&gt; ar rax<br>rax = 0x000000000000000f<br>&gt; ae "2,rax,\*="<br>&gt; ar rax<br>rax = 0x000000000000001e |
+| **/=**                                                            | src,reg  | DIV eq                               | reg = reg / src                                                                                            | &gt; ar rbx=3<br>&gt; ar rax=6<br>&gt; ar rax<br>rax = 0x0000000000000006<br>&gt; ae "rbx,rax,/="<br>&gt; ar rax<br>rax = 0x0000000000000002<br>&gt; ae "1,rax,/="<br>&gt; ar rax<br>rax = 0x0000000000000002 |
+| **%=**                                                            | src,reg  | MOD eq                               | reg = reg % src                                                                                            | &gt; ar rbx=3<br>&gt; ar rax=7<br>&gt; ar rax<br>rax = 0x0000000000000007<br>&gt; ae "rbx,rax,%="<br>&gt; ar rax<br>rax = 0x0000000000000001<br>&gt; ar rax=9<br>&gt; ar rax<br>rax = 0x0000000000000009<br>&gt; ae "5,rax,%="<br>&gt; ar rax<br>rax = 0x0000000000000004 |
+| **<<=**                                                           | src,reg  | Shift Left eq                        | reg = reg << src                                                                                           | &gt; ar rax=1<br>&gt; ar rbx=1<br>&gt; ar rbx<br>rbx = 0x0000000000000001<br>&gt; ae "rax,rbx,<<="<br>&gt; ar rbx<br>rbx = 0x0000000000000002<br>&gt; ae "2,rbx,<<="<br>&gt; ar rbx<br>rbx = 0x0000000000000008 |
+| **>>=**                                                           | src,reg  | Shift Right eq                       | reg = reg << src                                                                                           | &gt; ar rax=1<br>&gt; ar rbx=8<br>&gt; ar rbx<br>rbx = 0x0000000000000008<br>&gt; ae "rax,rbx,>>="<br>&gt; ar rbx<br>rbx = 0x0000000000000004<br>&gt; ae "2,rbx,>>="<br>&gt; ar rbx<br>rbx = 0x0000000000000001 |
+| **&=**                                                            | src,reg  | AND eq                               | reg = reg & src                                                                                            | &gt; ar rax=2<br>&gt; ar rbx=6<br>&gt; ar rbx<br>rbx = 0x0000000000000006<br>&gt; ae "rax,rbx,&="<br>&gt; ar rbx<br>rbx = 0x0000000000000002<br>&gt; ae "2,rbx,&="<br>&gt; ar rbx<br>rbx = 0x0000000000000002<br>&gt; ae "1,rbx,&="<br>&gt; ar rbx<br>rbx = 0x0000000000000000 |
+| **&#x7c;=**                                                       | src,reg  | OR eq                                | reg = reg &#x7c; src                                                                                       | &gt; ar rax=2<br>&gt; ar rbx=1<br>&gt; ar rbx<br>rbx = 0x0000000000000001<br>&gt; ae "rax,rbx,&#x7c;="<br>&gt; ar rbx<br>rbx = 0x0000000000000003<br>&gt; ae "4,rbx,&#x7c;="<br>&gt; ar rbx<br>rbx = 0x0000000000000007 |
+| **^=**                                                            | src,reg  | XOR eq                               | reg = reg ^ src                                                                                            | &gt; ar rax=2<br>&gt; ar rbx=0xab<br>&gt; ar rbx<br>rbx = 0x00000000000000ab<br>&gt; ae "rax,rbx,^="<br>&gt; ar rbx<br>rbx = 0x00000000000000a9<br>&gt; ae "2,rbx,^="<br>&gt; ar rbx<br>rbx = 0x00000000000000ab |
+| **++=**                                                           | reg      | INC eq                               | reg = reg + 1                                                                                              | &gt; ar rax=4<br>&gt; ar rax<br>rax = 0x0000000000000004<br>&gt; ae "rax,++="<br>&gt; ar rax<br>rax = 0x0000000000000005 |
+| **--=**                                                           | reg      | DEC eq                               | reg = reg - 1                                                                                              | &gt; ar rax=4<br>&gt; ar rax<br>rax = 0x0000000000000004<br>&gt; ae "rax,--="<br>&gt; ar rax<br>rax = 0x0000000000000003 |
+| **!=**                                                            | reg      | NOT eq                               | reg = !reg                                                                                                 | &gt; ar rax=4<br>&gt; ar rax<br>rax = 0x0000000000000004<br>&gt; ae "rax,!="<br>&gt; ar rax<br>rax = 0x0000000000000000<br>&gt; ae "rax,!="<br>&gt; ar rax<br>rax = 0x0000000000000001 |
 | ---                                                               | ---      | ---                                  | ---                                                                                                        | ----------------------------------------------                                                                                                                                                                        |
-| =[]<br>=[\*]<br>=[1]<br>=[2]<br>=[4]<br>=[8]                      | src,dst  | poke                                 | \*dst=src                                                                                                  | <br>&gt; "ae 0xdeadbeef,0x10000,=[4],"<br><br>&gt; pxw 4@0x10000<br>0x00010000  0xdeadbeef                                ....<br><br>&gt; "ae 0x0,0x10000,=[4],"<br><br>&gt; pxw 4@0x10000<br>0x00010000  0x00000000 |
-| []<br>[\*]<br>[1]<br>[2]<br>[4]<br>[8]                            | src      | peek                                 | stack=\*src                                                                                                | <br>&gt; w test@0x10000<br><br>&gt; "ae 0x10000,[4],"<br>0x74736574<br><br>&gt; ar r_00=0x10000<br><br>&gt; "ae r_00,[4],"<br>0x74736574                                                                              |
+| =[]<br>=[\*]<br>=[1]<br>=[2]<br>=[4]<br>=[8]                      | src,dst  | poke                                 | \*dst=src                                                                                                  | &gt; ae "0xdeadbeef,0x10000,=[4],"<br>&gt; pxw 4 @ 0x10000<br>0x00010000  0xdeadbeef                                   ....<br>&gt; ae "0x0,0x10000,=[4],"<br>&gt; pxw 4 @ 0x10000<br>0x00010000  0x00000000                                   .... |
+| []<br>[\*]<br>[1]<br>[2]<br>[4]<br>[8]                            | src      | peek                                 | stack=\*src                                                                                                | &gt; w test @ 0x10000<br>&gt; ae "0x10000,[4],"<br>0x74736574<br>&gt; ar rax=0x10000<br>&gt; ae "rax,[4],"<br>0x74736574 |
 | &#x7c;=[]<br>&#x7c;=[1]<br>&#x7c;=[2]<br>&#x7c;=[4]<br>&#x7c;=[8] | reg      | nombre                               | code                                                                                                       | &gt; <br>&gt;                                                                                                                                                                                                         |
 | SWAP                                                              |          | Swap                                 | Swap two top elements                                                                                      | SWAP                                                                                                                                                                                                                  |
 | PICK                                                              | n        | Pick                                 | Pick nth element<br> from the top of the stack                                                             | 2,PICK                                                                                                                                                                                                                |
@@ -373,34 +379,18 @@ fmulp ST(1), ST(0)      =>      TODO,fmulp ST(1),ST(0)
 ### ESIL Disassembly Example:
 
 ```
-[0x1000010f8]> e asm.esil=true
-[0x1000010f8]> pd $r @ entry0
-0x1000010f8    55           8,rsp,-=,rbp,rsp,=[8]
-0x1000010f9    4889e5       rsp,rbp,=
-0x1000010fc    4883c768     104,rdi,+=
-0x100001100    4883c668     104,rsi,+=
-0x100001104    5d           rsp,[8],rbp,=,8,rsp,+=
-0x100001105    e950350000   0x465a,rip,= ;[1]
-0x10000110a    55           8,rsp,-=,rbp,rsp,=[8]
-0x10000110b    4889e5       rsp,rbp,=
-0x10000110e    488d4668     rsi,104,+,rax,=
-0x100001112    488d7768     rdi,104,+,rsi,=
-0x100001116    4889c7       rax,rdi,=
-0x100001119    5d           rsp,[8],rbp,=,8,rsp,+=
-0x10000111a    e93b350000   0x465a,rip,= ;[1]
-0x10000111f    55           8,rsp,-=,rbp,rsp,=[8]
-0x100001120    4889e5       rsp,rbp,=
-0x100001123    488b4f60     rdi,96,+,[8],rcx,=
-0x100001127    4c8b4130     rcx,48,+,[8],r8,=
-0x10000112b    488b5660     rsi,96,+,[8],rdx,=
-0x10000112f    b801000000   1,eax,=
-0x100001134    4c394230     rdx,48,+,[8],r8,==,cz,?=
-0x100001138    7f1a         sf,of,!,^,zf,!,&,?{,0x1154,rip,=,} ;[2]
-0x10000113a    7d07         of,!,sf,^,?{,0x1143,rip,} ;[3]
-0x10000113c    b8ffffffff   0xffffffff,eax,= ;  0xffffffff
-0x100001141    eb11         0x1154,rip,= ;[2]
-0x100001143    488b4938     rcx,56,+,[8],rcx,=
-0x100001147    48394a38     rdx,56,+,[8],rcx,==,cz,?=
+[0x00001090]> e asm.esil=true
+[0x00001090]> e asm.bytes=true
+[0x00001090]> pd 9 @ entry0
+            0x00001090      f30f1efa       rcx,!,?{,BREAK,},,rcx,--=,rcx,?{,5,GOTO,} ; [11] -r-x section size 421 named .text
+            0x00001094      31ed           ebp,rbp,^,0xffffffff,&,rbp,=,$z,zf,:=,$p,pf,:=,31,$s,sf,:=,0,cf,:=,0,of,:=
+            0x00001096      4989d1         rdx,r9,=
+            0x00001099      5e             rsp,[8],8,rsp,+=,rsi,=
+            0x0000109a      4889e2         rsp,rdx,=
+            0x0000109d      4883e4f0       18446744073709551600,rsp,&=,$z,zf,:=,$p,pf,:=,63,$s,sf,:=,0,cf,:=,0,of,:=
+            0x000010a1      50             rax,8,rsp,-,=[8],8,rsp,-=
+            0x000010a2      54             rsp,8,rsp,-,=[8],8,rsp,-=
+            0x000010a3      4531c0         r8d,r8,^,0xffffffff,&,r8,=,$z,zf,:=,$p,pf,:=,31,$s,sf,:=,0,cf,:=,0,of,:=
 ```
 
 ### Introspection
@@ -410,9 +400,9 @@ For example, we may want to get the target address of a jump. The parser for ESI
 to make it possible to extract information by analyzing the expressions easily.
 
 ```
->  ao~esil,opcode
-opcode: jmp 0x10000465a
-esil: 0x10000465a,rip,=
+[0x00001090]> ao~esil,opcode @ 0x108b
+opcode: jmp 0x1020
+esil: 0x1020,rip,=
 ```
 We need a way to retrieve the numeric value of 'rip'. This is a very simple example, but there are more complex,
 like conditional ones. We need expressions to be able to get:

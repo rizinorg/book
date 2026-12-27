@@ -35,14 +35,16 @@ For guidance on the `e` command, refer to `e?`.
 [0x00000000]> e?
 Usage: e[?]   # List/get/set config evaluable vars
 | e <key>[=<val|?>] [<key>[=<val|?>] ...]] # Get/Set value of config variable <key>
-| el[j*qlJ] [<key>]      # List config variables with their descriptions
+| el[jqlJ] [<key>]       # List config variables with their descriptions
 | e-                     # Reset config variables
 | e! <key>               # Invert the boolean value of config variable <key>
-| ec[?]                  # Set color for given key (prompt, offset, ...) (see ec?? for more details)
+| ec[?]                  # Set color for given key (prompt, offset, ...)
 | ee <key>               # Open editor to change the value of config variable <key>
 | er <key>               # Set config variable <key> as read-only
 | es [<key>]             # List all config variable spaces or sub-keys/sub-spaces if a <key> is provided
 | et <key>               # Show type of given config variable <key>
+
+Detailed help for e <key>[=<val|?>] [<key>[=<val|?>] ...]] is provided by e??.
 [0x00000000]> el file
            file.info: RzBin info loaded
        file.lastpath: Path of current file
@@ -52,9 +54,9 @@ Usage: e[?]   # List/get/set config evaluable vars
            file.path: Path of current file
            file.type: Type of current file
 [0x00000000]> e scr.nkey=?
+flag
 fun
 hit
-flag
 ```
 
 A more straightforward alternative to the `e` command is available in visual mode. Type `Ve` to enter this mode, utilize arrow keys (up, down, left, right) for navigation through the configuration, and press `q` to exit. The initial screen for the visual configuration edit appears as follows:
@@ -75,6 +77,7 @@ A more straightforward alternative to the `e` command is available in visual mod
     esil
     file
     flirt
+    gadget
     graph
     ...
 ```
