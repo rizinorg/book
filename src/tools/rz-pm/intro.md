@@ -1,5 +1,13 @@
 ## Rizin package manager
 
+::: {.callout-warning}
+`rz-pm` is no longer part of Rizin: the bash based script was removed from the repository (commit "Remove old bash-based `rz-pm`",
+before the 0.7.0 release) and it is not built or installed any more. Everything below describes the removed tool and is kept
+for reference only. A new, separate `rz-pm` is developed in the [rz-pm](https://github.com/rizinorg/rz-pm) repository and is
+distributed as a binary on its release page (it is not part of the Rizin build); its README documents
+`rz-pm install <package>` and a package database in the `rz-pm-db` repository.
+:::
+
 Rizin has its own package manager for managing external plugins (mainly from
 [rizin-extras](https://github.com/rizinorg/rizin-extras)). As most of the package managers it allows you to install,
 remove or update packages (plugins). There is one restriction though - currently it supports only the compilation
